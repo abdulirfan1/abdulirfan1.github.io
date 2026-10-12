@@ -2,7 +2,7 @@
 
 ## Project
 
-Personal portfolio for Abdulrehman Irfan — CS student at UNC Charlotte (graduating May 2026), software developer and IT professional.
+Personal portfolio for Abdulrehman Irfan — CS graduate of UNC Charlotte (May 2026), software developer and IT professional.
 
 ## Tech Stack
 

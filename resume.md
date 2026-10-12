@@ -26,7 +26,7 @@ September 2025 – Present
 * Built workflows for centralized communication and ticket tracking, reducing response times to guest and maintenance requests by 20%.
 * Led digital brand strategy by managing web presence, reputation, and targeted advertising campaigns, boosting direct bookings and reducing platform fees.
 
-### Google - Austin, TX
+### BeatleOps - Austin, TX
 
 **Information Technology Intern**
 May 2025 – August 2025

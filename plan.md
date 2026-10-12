@@ -41,7 +41,7 @@ Portfolio/
 - Optional: subtle background effect (CSS-only)
 
 ### Step 4 — About Section
-- Short bio paragraph (CS student at UNCC, software developer)
+- Short bio paragraph (CS graduate of UNCC, software developer)
 - Optional: photo placeholder in `/assets`
 
 ### Step 5 — Skills Section
