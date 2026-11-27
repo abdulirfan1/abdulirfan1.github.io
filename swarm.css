@@ -111,7 +111,6 @@
 
   html[data-swarm="pending"] :is(body > header, main, body > footer),
   html:is([data-swarm="pending"], [data-swarm="building"]) :is([data-swarm-part], [data-swarm-label]):not([data-swarm-visible]),
-  html:is([data-swarm="pending"], [data-swarm="building"]) #f1-topdown:not([data-swarm-visible]),
   html[data-swarm] [data-swarm-scroll]:not([data-swarm-visible]) {
     opacity: 0;
     pointer-events: none;

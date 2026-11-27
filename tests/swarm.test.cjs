@@ -13,7 +13,10 @@ const assets = new Map([
   ['/certifications.html', ['certifications.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
   ['/swarm.css', ['swarm.css', 'text/css']],
+  ['/race.css', ['race.css', 'text/css']],
   ['/script.js', ['script.js', 'text/javascript']],
+  ['/race-model.js', ['race-model.js', 'text/javascript']],
+  ['/race.js', ['race.js', 'text/javascript']],
   ['/swarm.js', ['swarm.js', 'text/javascript']]
 ]);
 
@@ -64,6 +67,9 @@ async function withPage(options, run) {
   const page = await browser.newPage(options);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && message.text().includes('attribute d:')) errors.push(message.text());
+  });
   try {
     await run(page);
     assert.deepEqual(errors, []);
@@ -504,5 +510,181 @@ test('a phone still has native navigation and a contact link with scripting disa
     assert.ok(await name(page).isVisible());
     assert.ok(await page.locator('#nav-links a[href="experience.html"]').isVisible());
     assert.ok(await page.getByRole('link', { name: 'Get In Touch' }).isVisible());
+    assert.equal(await page.getByRole('complementary', { name: 'Simulated racing telemetry' }).isVisible(), false);
+  });
+});
+
+const raceValue = (page, name) => page.locator(`[data-race="${name}"]`).textContent();
+const racePose = page => car(page).evaluate(node => node.style.transform);
+const raceControl = (page, action) => page.getByRole('button', { name: `${action} racing simulation` });
+
+test('both circuits brake before bends, steer, shift, gate DRS and time continuous laps', async () => {
+  await withPage(desktop, async page => {
+    await visit(page, '#hero');
+    const results = await page.evaluate(() => {
+      const { layouts, createCircuit, createDrive, advanceDrive } = portfolioRace;
+      return Object.values(layouts).map(layout => {
+        const circuit = createCircuit(document.querySelector('#race-line').cloneNode(), layout);
+        return [60, 120].map(hz => {
+          const drive = createDrive();
+          const gears = new Set();
+          const sectors = new Set();
+          const laps = [];
+          let opensDRS = false;
+          let drsOutsideZone = false;
+          let brakesOnApproach = false;
+          let maxHeadingChange = 0;
+          let maxSteering = 0;
+          let fastest = 0;
+          let slowestCorner = Infinity;
+          while (drive.elapsed < 42) {
+            const before = circuit.position(drive.distance);
+            const lap = drive.lap;
+            advanceDrive(drive, circuit, 1 / hz);
+            const after = circuit.position(drive.distance);
+            gears.add(drive.gear);
+            sectors.add(circuit.sector(drive.distance));
+            opensDRS ||= drive.drs;
+            drsOutsideZone ||= drive.drs && !circuit.canOpenDRS(drive.distance);
+            brakesOnApproach ||= drive.lap === 1 && drive.distance > layout.drs[1] &&
+              drive.distance < layout.drs[1] + 40 && Math.abs(after.curvature) < 0.001 && drive.brake > 0.12;
+            maxHeadingChange = Math.max(maxHeadingChange, Math.abs((after.angle - before.angle + 540) % 360 - 180));
+            maxSteering = Math.max(maxSteering, Math.abs(drive.steering));
+            fastest = Math.max(fastest, drive.speed);
+            if (Math.abs(after.curvature) > 0.025) slowestCorner = Math.min(slowestCorner, drive.speed);
+            if (drive.lap !== lap) laps.push({ best: drive.bestTime, clock: drive.lapTime });
+          }
+          return {
+            gears: gears.size, sectors: [...sectors], opensDRS, drsOutsideZone, brakesOnApproach,
+            maxHeadingChange, maxSteering, fastest, slowestCorner, laps
+          };
+        });
+      });
+    });
+    for (const frames of results) {
+      for (const run of frames) {
+        assert.ok(run.gears >= 4);
+        assert.deepEqual(run.sectors, [1, 2, 3]);
+        assert.ok(run.opensDRS && !run.drsOutsideZone);
+        assert.ok(run.brakesOnApproach);
+        assert.ok(run.maxSteering > 10 && run.maxHeadingChange < 3);
+        assert.ok(run.fastest > 2 * run.slowestCorner);
+        assert.equal(run.laps.length, 2);
+        assert.ok(run.laps[1].best < run.laps[0].best);
+        assert.ok(run.laps.every(lap => lap.clock >= 0 && lap.clock <= 1 / 60));
+      }
+      assert.ok(Math.abs(frames[0].laps[1].best - frames[1].laps[1].best) < 0.03);
+    }
+  });
+});
+
+test('the car and telemetry advance together, including DRS, trail, sectors and best lap', async () => {
+  await withPage(desktop, async page => {
+    await visit(page, '#hero');
+    const parked = await racePose(page);
+    await page.clock.runFor(3000);
+    assert.notEqual(await racePose(page), parked);
+    assert.ok(Number(await raceValue(page, 'speed')) > 100);
+    assert.ok(Number(await raceValue(page, 'gear')) > 1);
+    assert.equal(await raceValue(page, 'drs'), 'Open');
+    assert.match(await page.locator('.race-flap').getAttribute('transform'), /scale\(0\.[3-5]/);
+    assert.ok(await page.locator('.race-trail path[d]').count() > 0);
+    assert.match(await page.locator('.race-graph-line').getAttribute('d'), /^M.*L/);
+    await page.clock.runFor(2600);
+    assert.equal(await raceValue(page, 'drs'), 'Off');
+    assert.notEqual(await page.locator('.race-steering').first().getAttribute('transform'), 'rotate(0.0)');
+    await page.clock.runFor(4000);
+    assert.equal(await raceValue(page, 'sector'), '2');
+    await page.clock.runFor(12000);
+    assert.equal(await raceValue(page, 'lap'), '02');
+    assert.match(await raceValue(page, 'best'), /^0:2\d\.\d{3}$/);
+    assert.match(await raceValue(page, 'time'), /^0:0[01]\.\d{3}$/);
+    assert.equal(await page.getByRole('link', { name: 'F1Hub' }).getAttribute('href'), 'https://f1-hub-test.vercel.app/');
+  });
+});
+
+test('viewport, tab visibility and accessible controls preserve the paused simulation', async () => {
+  await withPage(desktop, async page => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => Boolean(window.testTabHidden) });
+    });
+    await visit(page, '#hero');
+    await page.clock.runFor(2300);
+    await raceControl(page, 'Pause').focus();
+    await page.keyboard.press('Enter');
+    await raceControl(page, 'Resume').waitFor();
+    const time = await raceValue(page, 'time');
+    const parked = await racePose(page);
+    await page.clock.runFor(1000);
+    assert.equal(await racePose(page), parked);
+    assert.equal(await raceValue(page, 'time'), time);
+
+    for (const viewport of [{ width: 820, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      const viewBox = viewport.width === 390 ? '0 0 380 194' : '0 0 560 338';
+      await page.waitForFunction(box => document.querySelector('.race-circuit').getAttribute('viewBox') === box,
+        viewBox, { polling: 25 });
+      assert.equal(await raceValue(page, 'time'), time);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
+      const copy = await page.locator('.hero-copy').boundingBox();
+      const circuit = await page.locator('.race-scene').boundingBox();
+      assert.ok(circuit.y > copy.y + copy.height);
+    }
+    assert.equal(await page.locator('.race-graph').isVisible(), false);
+    await raceControl(page, 'Resume').click();
+    await page.clock.runFor(500);
+    assert.notEqual(await raceValue(page, 'time'), time);
+
+    const scrollRace = visible => page.evaluate(inView => new Promise(resolve => {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting !== inView) return;
+        observer.disconnect();
+        resolve();
+      });
+      observer.observe(document.querySelector('.race-stage'));
+      const top = inView ? 0 : scrollY + document.querySelector('#skills').getBoundingClientRect().top;
+      window.scrollTo({ top, behavior: 'instant' });
+    }), visible);
+    await scrollRace(false);
+    const offscreen = await racePose(page);
+    await page.clock.runFor(500);
+    assert.equal(await racePose(page), offscreen);
+    await scrollRace(true);
+    await page.clock.runFor(400);
+    assert.notEqual(await racePose(page), offscreen);
+
+    const setHidden = hidden => page.evaluate(value => {
+      window.testTabHidden = value;
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    await setHidden(true);
+    const hidden = await racePose(page);
+    await page.clock.runFor(500);
+    assert.equal(await racePose(page), hidden);
+    await setHidden(false);
+    await page.clock.runFor(500);
+    assert.notEqual(await racePose(page), hidden);
+  });
+});
+
+test('reduced motion parks the race until the visitor opts in', async () => {
+  await withPage({ ...phone, reducedMotion: 'reduce' }, async page => {
+    await visit(page);
+    await raceControl(page, 'Resume').waitFor();
+    const parked = await racePose(page);
+    await page.clock.runFor(1500);
+    assert.equal(await racePose(page), parked);
+    assert.equal(await raceValue(page, 'time'), '0:00.000');
+    await raceControl(page, 'Resume').click();
+    await page.clock.runFor(500);
+    assert.notEqual(await racePose(page), parked);
+    assert.equal(await page.locator('.race-trail').isVisible(), false);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await replay(page).waitFor({ state: 'visible' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await raceControl(page, 'Resume').waitFor();
+    const stopped = await racePose(page);
+    await page.clock.runFor(500);
+    assert.equal(await racePose(page), stopped);
   });
 });

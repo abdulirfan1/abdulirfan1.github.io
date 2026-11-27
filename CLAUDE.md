@@ -10,18 +10,19 @@ Vanilla HTML, CSS, JavaScript. No React, no build tools, no package.json. Previe
 
 ## Design
 
-Dark-preferred, developer aesthetic. Not corporate. Mobile responsive. The hero section has two interactive flourishes: an animated F1 car (SVG, top-down view, roams freely) and a mouse-following radial glow. Both are intentional and should be preserved unless explicitly changed.
+Dark-preferred, developer aesthetic. Mobile responsive. The homepage pairs a closed-loop SVG racing simulation with a mouse-following radial glow.
 
 ## Code Architecture
 
 Site interactions initialize independently from `script.js`. Current modules:
 - **Terminal greeting** — typewriter that cycles phrases across languages/runtimes
-- **F1 car** — physics-based animation using `requestAnimationFrame`; edge-avoidance steering toward centre
 - **Hero glow** — CSS custom properties `--glow-x` / `--glow-y` updated on `mousemove`
 - **Nav** — hamburger toggle + scroll-spy active link highlighting
 - **Contact dropdown** — copy-to-clipboard for email/phone, with a toast notification
 
 CSS uses custom properties (defined on `:root`) for colors and spacing. No CSS preprocessor.
+
+The homepage loads the racing simulation independently of the shared script. See [RACING.md](RACING.md) for the circuit, driving model, and configuration.
 
 `index.html` is a single-page document with anchor-linked sections: `#hero`, `#about`, `#skills`, `#projects`, `#contact`.
 

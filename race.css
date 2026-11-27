@@ -1,0 +1,309 @@
+/* The race has a dedicated layout area so a turning car never crosses the hero copy. */
+#hero .hero-layout {
+  --race-accent: #72d9c2;
+  --race-brake: #dd9b83;
+  --race-ink: #acc0c7;
+  display: grid;
+  align-items: center;
+  column-gap: clamp(1.5rem, 3vw, 3rem);
+  max-width: 1344px;
+}
+
+.hero-copy { min-width: 0; }
+.hero-copy .hero-sub { color: var(--text-secondary); }
+
+.race-stage {
+  min-width: 0;
+  visibility: hidden;
+}
+
+.race-stage[data-ready] { visibility: visible; }
+
+.race-scene {
+  --race-car-width: clamp(3.45rem, 5.55vw, 5rem);
+  position: relative;
+  isolation: isolate;
+  contain: layout paint;
+  aspect-ratio: 560 / 338;
+  pointer-events: none;
+  user-select: none;
+}
+
+.race-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.race-circuit {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  overflow: visible;
+}
+
+.race-track-edge,
+.race-track-surface,
+.race-track-line { stroke-linejoin: round; }
+
+.race-track-edge { stroke: #2c4147; stroke-width: 17; }
+.race-track-surface { stroke: #141e25; stroke-width: 15; }
+.race-track-line { stroke: #415961; stroke-width: 1; stroke-dasharray: 2 5; }
+.race-kerbs { stroke: #466465; stroke-width: 2; stroke-dasharray: 3 3; }
+.race-drs-zone { stroke: #64cfbb; stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.65; }
+.race-sector-mark { stroke: #658285; stroke-width: 1.2; }
+.race-finish-mark { fill: #a3bbc0; }
+.race-markers text {
+  fill: #819ca4;
+  font: 600 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+}
+.race-markers .race-drs-label { fill: #72b7aa; }
+.race-trail path { fill: none; stroke: var(--race-accent); stroke-width: 1.5; stroke-linecap: round; }
+.race-trail [data-braking] { stroke: var(--race-brake); }
+
+#f1-topdown {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--race-car-width);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 65%));
+  transform-origin: center;
+}
+
+.race-telemetry {
+  position: relative;
+  border: 1px solid #2a3a43;
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, #151f26, #10171e 58%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+  font: 500 0.75rem / 1.25 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.race-circuit,
+.race-trail,
+.race-telemetry { transition: opacity 200ms ease-out; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-swarm="pending"], [data-swarm="building"]) :is(.race-circuit, .race-trail, .race-telemetry) {
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+  }
+}
+
+.race-panel-head {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.3rem;
+  padding-inline: 0.9rem 0.35rem;
+  border-bottom: 1px solid #25343c;
+}
+
+.race-panel-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-inline-end: auto;
+  color: #cbdce0;
+  font: 600 0.6875rem / 1.25 var(--font-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.race-indicator {
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--race-accent);
+  box-shadow: 0 0 0 3px rgb(114 217 194 / 10%);
+}
+
+.race-stage[data-paused] .race-indicator {
+  background: #8d9fa9;
+  box-shadow: none;
+}
+
+.race-panel-head a,
+.race-pause {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 5px;
+  color: var(--race-ink);
+}
+
+.race-panel-head a {
+  display: flex;
+  gap: 0.35rem;
+  padding-inline: 0.35rem;
+}
+
+.race-pause {
+  width: 44px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.race-pause:active { transform: scale(0.95); }
+.race-icon-play,
+.race-stage[data-paused] .race-icon-pause { display: none; }
+.race-stage[data-paused] .race-icon-play { display: inline; }
+
+.race-panel-head :is(a, button):focus-visible {
+  outline: 2px solid var(--race-accent);
+  outline-offset: -3px;
+  color: var(--race-accent);
+}
+
+@media (hover: hover) {
+  .race-panel-head :is(a, button):hover {
+    color: var(--race-accent);
+    background: rgb(114 217 194 / 6%);
+  }
+}
+
+.race-telemetry dt {
+  color: var(--race-ink);
+  text-transform: uppercase;
+  font-size: 0.625rem;
+  letter-spacing: 0.075em;
+}
+
+.race-readouts {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 0.49fr) minmax(0, 1.69fr) minmax(0, 1fr);
+  grid-template-areas: "speed gear throttle graph" "speed gear brake graph";
+  align-items: center;
+  gap: 0.32rem 0.9rem;
+  padding: 0.72rem 0.9rem;
+}
+
+.race-speed { grid-area: speed; }
+.race-gear { grid-area: gear; }
+.race-speed dt span { text-transform: none; letter-spacing: 0; }
+.race-speed dd,
+.race-gear dd {
+  margin-top: 0.2rem;
+  font-weight: 600;
+  font-size: 1.875rem;
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.race-gear dd { color: var(--race-accent); }
+
+.race-throttle { grid-area: throttle; }
+.race-brake { grid-area: brake; }
+
+.race-pedal,
+.race-pedal dd {
+  display: grid;
+  align-items: center;
+  gap: 0.35rem;
+}
+.race-pedal { grid-template-columns: 3.25rem minmax(0, 1fr); }
+.race-pedal dd { grid-template-columns: minmax(0, 1fr) 2.2rem; text-align: end; }
+
+.race-meter {
+  height: 3px;
+  background: #2c3c45;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.race-meter i {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--race-accent);
+}
+.race-brake .race-meter i { background: var(--race-brake); }
+
+.race-graph { grid-area: graph; min-width: 0; }
+.race-graph svg { display: block; width: 100%; height: 26px; margin-top: 0.2rem; fill: none; }
+.race-graph-grid { stroke: #2d4149; stroke-width: 0.6; }
+.race-graph-line { stroke: var(--race-accent); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+
+.race-timing {
+  display: grid;
+  grid-template-columns: 0.6fr 1.15fr 1.15fr 0.75fr 0.65fr;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.57rem 0.9rem 0.64rem;
+  border-top: 1px solid #25343c;
+}
+
+.race-timing dd { margin-top: 0.2rem; }
+.race-drs [data-active] { color: var(--race-accent); font-weight: 700; }
+.race-telemetry [hidden] { display: none; }
+
+@media (min-width: 1120px) {
+  #hero .hero-layout { grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); }
+  .hero-copy .hero-name { font-size: clamp(3.55rem, 5.45vw, 5rem); }
+  .hero-copy .hero-cta { gap: 0.6rem; }
+  .hero-copy .hero-cta .btn { padding-inline: 0.75rem; }
+}
+
+@media (max-width: 1119px) {
+  #hero { min-height: 100svh; padding-block: calc(var(--nav-h) + 2.4rem) 3rem; }
+  #hero .hero-layout { row-gap: 1.6rem; }
+  .race-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(316px, 0.92fr);
+    align-items: center;
+    gap: 1rem;
+    max-width: 880px;
+  }
+  .race-readouts {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.48fr) minmax(0, 1.55fr);
+    grid-template-areas: "speed gear throttle" "speed gear brake";
+  }
+  .race-graph { display: none; }
+}
+
+@media (max-width: 680px) {
+  #hero {
+    align-items: flex-start;
+    padding-block: calc(var(--nav-h) + 1.65rem) 2rem;
+  }
+  #hero .hero-layout { row-gap: 0.9rem; }
+  .hero-copy .hero-sub { margin-bottom: 1.25rem; }
+  .hero-copy .hero-cta .btn { min-height: 44px; }
+  .race-stage { display: block; max-width: 460px; }
+  .race-scene {
+    --race-car-width: clamp(2.85rem, 13vw, 3.5rem);
+    aspect-ratio: 380 / 194;
+  }
+  .race-readouts { padding-block: 0.55rem; }
+  .race-timing { padding-block: 0.45rem 0.5rem; }
+  .race-track-edge { stroke-width: 13; }
+  .race-track-surface { stroke-width: 11; }
+  .race-kerbs { display: none; }
+  .race-scene #f1-topdown { filter: none; }
+}
+
+@media (max-width: 360px) {
+  .race-panel-head,
+  .race-readouts,
+  .race-timing { padding-inline: 0.65rem; }
+  .race-panel-head { padding-inline-end: 0.2rem; }
+  .race-readouts { column-gap: 0.55rem; }
+  .race-speed dd,
+  .race-gear dd { font-size: 1.625rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .race-circuit,
+  .race-telemetry { transition: none; }
+  .race-trail { display: none; }
+}
+
+@media print, (scripting: none) {
+  #hero .hero-layout { grid-template-columns: minmax(0, 1fr); }
+  .race-stage { display: none; }
+}

@@ -8,7 +8,10 @@
     content="Abdulrehman Irfan — CS graduate of UNC Charlotte, software developer and IT professional." />
   <title>Abdulrehman Irfan</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="race.css" />
   <script src="script.js"></script>
+  <script src="race-model.js" defer></script>
+  <script src="race.js" defer></script>
 </head>
 
 <body>
@@ -38,119 +41,185 @@
     <!-- Hero Section -->
     <section id="hero">
 
-      <!-- F1 Car (top-down outline, roams the hero section) -->
-      <div class="hero-car-track" aria-hidden="true">
-        <svg id="f1-topdown" data-swarm-part="car" viewBox="-66 -28 132 56" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="white"
-          stroke-linecap="round" stroke-linejoin="round">
-
-          <!-- REAR WING -->
-          <rect x="-64" y="-26" width="20" height="52" rx="2" stroke-width="1.2" />
-          <!-- DRS slot lines -->
-          <line x1="-64" y1="-10" x2="-44" y2="-10" stroke-width="0.5" opacity="0.6" />
-          <line x1="-64" y1="10" x2="-44" y2="10" stroke-width="0.5" opacity="0.6" />
-
-          <!-- REAR TYRES -->
-          <rect x="-46" y="-28" width="14" height="12" rx="2" stroke-width="1.3" />
-          <rect x="-46" y="16" width="14" height="12" rx="2" stroke-width="1.3" />
-          <!-- Tyre tread detail -->
-          <line x1="-43" y1="-28" x2="-43" y2="-16" stroke-width="0.35" opacity="0.65" />
-          <line x1="-39" y1="-28" x2="-39" y2="-16" stroke-width="0.35" opacity="0.65" />
-          <line x1="-35" y1="-28" x2="-35" y2="-16" stroke-width="0.35" opacity="0.65" />
-          <line x1="-43" y1="16" x2="-43" y2="28" stroke-width="0.35" opacity="0.65" />
-          <line x1="-39" y1="16" x2="-39" y2="28" stroke-width="0.35" opacity="0.65" />
-          <line x1="-35" y1="16" x2="-35" y2="28" stroke-width="0.35" opacity="0.65" />
-
-          <!-- REAR SUSPENSION ARMS -->
-          <line x1="-38" y1="-16" x2="-26" y2="-11" stroke-width="0.7" opacity="0.55" />
-          <line x1="-36" y1="-16" x2="-20" y2="-10" stroke-width="0.7" opacity="0.55" />
-          <line x1="-38" y1="16" x2="-26" y2="11" stroke-width="0.7" opacity="0.55" />
-          <line x1="-36" y1="16" x2="-20" y2="10" stroke-width="0.7" opacity="0.55" />
-
-          <!-- MAIN BODY SILHOUETTE -->
-          <path
-            d="M 54,0 C 52,0.8 49,2 45,3.5 C 38,5.5 28,8 14,10 C 4,11.5 -4,12 -12,12 L -26,12 C -34,12 -40,11 -44,9 L -44,-9 C -40,-11 -34,-12 -26,-12 L -12,-12 C -4,-12 4,-11.5 14,-10 C 28,-8 38,-5.5 45,-3.5 C 49,-2 52,-0.8 54,0 Z"
-            stroke-width="1.4" fill="rgba(255,255,255,0.04)" />
-
-          <!-- Underfloor / floor-edge lines (ground-effect aero detail) -->
-          <path d="M -42,-8 C -26,-8 -4,-10 14,-11 C 28,-11.5 38,-10 46,-7" stroke-width="0.4" opacity="0.5" />
-          <path d="M -42,8  C -26,8  -4,10  14,11  C 28,11.5 38,10  46,7" stroke-width="0.4" opacity="0.5" />
-
-          <!-- COCKPIT OPENING -->
-          <ellipse cx="4" cy="0" rx="12" ry="7" stroke-width="1.1" fill="rgba(0,0,0,0.22)" />
-
-          <!-- HALO SAFETY DEVICE -->
-          <path d="M -8,0 C -8,-9.5 -1,-11.5 7,-9.5 C 13,-7.5 15,-4 15,0 C 15,4 13,7.5 7,9.5 C -1,11.5 -8,9.5 -8,0 Z"
-            stroke-width="0.85" opacity="0.6" />
-          <!-- Halo forward pillar (T-bar, small rect from above) -->
-          <rect x="14" y="-1.8" width="4.5" height="3.6" rx="0.6" stroke-width="1" />
-
-          <!-- FRONT SUSPENSION ARMS -->
-          <line x1="22" y1="-20" x2="10" y2="-12" stroke-width="0.7" opacity="0.55" />
-          <line x1="22" y1="-17" x2="12" y2="-10" stroke-width="0.7" opacity="0.55" />
-          <line x1="22" y1="20" x2="10" y2="12" stroke-width="0.7" opacity="0.55" />
-          <line x1="22" y1="17" x2="12" y2="10" stroke-width="0.7" opacity="0.55" />
-
-          <!-- FRONT TYRES -->
-          <rect x="22" y="-26" width="13" height="11" rx="2" stroke-width="1.3" />
-          <rect x="22" y="15" width="13" height="11" rx="2" stroke-width="1.3" />
-          <!-- Tyre tread detail -->
-          <line x1="24" y1="-26" x2="24" y2="-15" stroke-width="0.35" opacity="0.65" />
-          <line x1="28" y1="-26" x2="28" y2="-15" stroke-width="0.35" opacity="0.65" />
-          <line x1="32" y1="-26" x2="32" y2="-15" stroke-width="0.35" opacity="0.65" />
-          <line x1="24" y1="15" x2="24" y2="26" stroke-width="0.35" opacity="0.65" />
-          <line x1="28" y1="15" x2="28" y2="26" stroke-width="0.35" opacity="0.65" />
-          <line x1="32" y1="15" x2="32" y2="26" stroke-width="0.35" opacity="0.65" />
-
-          <!-- FRONT WING -->
-          <rect x="40" y="-26" width="24" height="52" rx="2" stroke-width="1.2" fill="rgba(255,255,255,0.03)" />
-          <!-- Multi-element wing detail lines -->
-          <line x1="40" y1="-19" x2="64" y2="-19" stroke-width="0.45" opacity="0.6" />
-          <line x1="40" y1="-12" x2="64" y2="-12" stroke-width="0.45" opacity="0.6" />
-          <line x1="40" y1="12" x2="64" y2="12" stroke-width="0.45" opacity="0.6" />
-          <line x1="40" y1="19" x2="64" y2="19" stroke-width="0.45" opacity="0.6" />
-          <!-- Nose entry point (triangular nose tip sitting in wing) -->
-          <path d="M 40,-5 C 44,-4 50,-2 54,0 C 50,2 44,4 40,5 Z" stroke-width="1" fill="rgba(255,255,255,0.07)" />
-        </svg>
-      </div>
-
-      <div class="container">
-        <div class="terminal-greeting" data-swarm-part="terminal" aria-live="polite" aria-label="Greeting">
-          <span class="terminal-prompt">$&nbsp;</span><span id="greeting-text"></span><span class="terminal-cursor"
-            aria-hidden="true"></span>
-        </div>
-        <h1 class="hero-name" data-swarm-part="name">Abdulrehman Irfan</h1>
-        <h2 class="hero-title" data-swarm-part="role">Software Developer & IT Professional</h2>
-        <p class="hero-sub" data-swarm-part="intro">CS graduate of UNC Charlotte. Building reliable systems and clean software.</p>
-        <div class="hero-cta">
-          <a href="#projects" class="btn btn-primary" data-swarm-part="button"><span data-swarm-label>View My Projects</span></a>
-          <a href="experience.html" class="btn btn-secondary" data-swarm-part="button"><span data-swarm-label>Work Experience</span></a>
-          <a href="certifications.html" class="btn btn-secondary" data-swarm-part="button"><span data-swarm-label>Certifications</span></a>
-          <div class="contact-dropdown">
-            <button class="btn btn-secondary contact-dropdown-toggle" data-swarm-part="button" aria-haspopup="true" aria-expanded="false">
-              <span data-swarm-label>Get In Touch</span><span class="dropdown-caret" aria-hidden="true">▾</span>
-            </button>
-            <noscript><a href="#contact" class="btn btn-secondary contact-fallback">Get In Touch</a></noscript>
-            <ul class="contact-dropdown-menu" role="menu">
-              <li role="none">
-                <a href="https://linkedin.com/in/airfan1" target="_blank" rel="noopener noreferrer" role="menuitem">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                  LinkedIn
-                </a>
-              </li>
-              <li role="none">
-                <button role="menuitem" data-copy="iabdulrehman01@gmail.com" data-label="Email">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                  Copy Email
-                </button>
-              </li>
-              <li role="none">
-                <button role="menuitem" data-copy="+12245440586" data-label="Phone">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                  Copy Phone
-                </button>
-              </li>
-            </ul>
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <div class="terminal-greeting" data-swarm-part="terminal" aria-live="polite" aria-label="Greeting">
+            <span class="terminal-prompt">$&nbsp;</span><span id="greeting-text"></span><span class="terminal-cursor"
+              aria-hidden="true"></span>
           </div>
+          <h1 class="hero-name" data-swarm-part="name">Abdulrehman Irfan</h1>
+          <h2 class="hero-title" data-swarm-part="role">Software Developer & IT Professional</h2>
+          <p class="hero-sub" data-swarm-part="intro">CS graduate of UNC Charlotte. Building reliable systems and clean software.</p>
+          <div class="hero-cta">
+            <a href="#projects" class="btn btn-primary" data-swarm-part="button"><span data-swarm-label>View My Projects</span></a>
+            <a href="experience.html" class="btn btn-secondary" data-swarm-part="button"><span data-swarm-label>Work Experience</span></a>
+            <a href="certifications.html" class="btn btn-secondary" data-swarm-part="button"><span data-swarm-label>Certifications</span></a>
+            <div class="contact-dropdown">
+              <button class="btn btn-secondary contact-dropdown-toggle" data-swarm-part="button" aria-haspopup="true" aria-expanded="false">
+                <span data-swarm-label>Get In Touch</span><span class="dropdown-caret" aria-hidden="true">▾</span>
+              </button>
+              <noscript><a href="#contact" class="btn btn-secondary contact-fallback">Get In Touch</a></noscript>
+              <ul class="contact-dropdown-menu" role="menu">
+                <li role="none">
+                  <a href="https://linkedin.com/in/airfan1" target="_blank" rel="noopener noreferrer" role="menuitem">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    LinkedIn
+                  </a>
+                </li>
+                <li role="none">
+                  <button role="menuitem" data-copy="iabdulrehman01@gmail.com" data-label="Email">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    Copy Email
+                  </button>
+                </li>
+                <li role="none">
+                  <button role="menuitem" data-copy="+12245440586" data-label="Phone">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    Copy Phone
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="race-stage">
+          <div class="race-scene" aria-hidden="true">
+            <svg class="race-circuit" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg">
+              <defs><path id="race-line" /></defs>
+              <use href="#race-line" class="race-track-edge" />
+              <use href="#race-line" class="race-track-surface" />
+              <use href="#race-line" class="race-track-line" />
+              <path class="race-kerbs" />
+              <path class="race-drs-zone" />
+              <g class="race-markers"></g>
+            </svg>
+            <svg class="race-trail" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg"></svg>
+
+            <!-- Original ground-effect car, facing +x. The wheel pivots and flap are animated in race.js. -->
+            <svg id="f1-topdown" data-swarm-part="car" viewBox="-82 -33 164 66" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="race-silver" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#4a5b65" />
+                  <stop offset=".26" stop-color="#a4b3b9" />
+                  <stop offset=".47" stop-color="#e1ebed" />
+                  <stop offset=".62" stop-color="#82929c" />
+                  <stop offset="1" stop-color="#3f505b" />
+                </linearGradient>
+                <linearGradient id="race-carbon" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#35454d" />
+                  <stop offset=".42" stop-color="#1a252c" />
+                  <stop offset=".75" stop-color="#080f15" />
+                  <stop offset="1" stop-color="#36454e" />
+                </linearGradient>
+                <linearGradient id="race-rubber" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#090d11" />
+                  <stop offset=".2" stop-color="#303940" />
+                  <stop offset=".52" stop-color="#171e25" />
+                  <stop offset=".8" stop-color="#212a30" />
+                  <stop offset="1" stop-color="#080d11" />
+                </linearGradient>
+                <pattern id="race-weave" width="4" height="4" patternUnits="userSpaceOnUse">
+                  <path d="M0 0h2v2H0zm2 2h2v2H2z" fill="#95aab4" opacity=".18" />
+                </pattern>
+                <g id="race-front-tire">
+                  <rect x="-10.7" y="-6" width="21.4" height="12" rx="3.2" fill="url(#race-rubber)" stroke="#55636c" stroke-width=".8" />
+                  <path d="M-7.5-5H7.5M-8 4.8H8" stroke="#748089" stroke-width=".55" opacity=".7" />
+                  <path d="M-2-5.1h4" stroke="#d9b17b" stroke-width="1.05" />
+                </g>
+                <g id="race-rear-tire">
+                  <rect x="-11.6" y="-7.3" width="23.2" height="14.6" rx="3.5" fill="url(#race-rubber)" stroke="#55636c" stroke-width=".8" />
+                  <path d="M-8.5-6.4h17m-17 12.8h17" stroke="#748089" stroke-width=".55" opacity=".7" />
+                  <path d="M-2-6.4h4" stroke="#d9b17b" stroke-width="1.05" />
+                </g>
+              </defs>
+
+              <!-- Suspension wishbones and floor -->
+              <path d="M-57-23-36-12H-52ZM-57 23-36 12H-52ZM46-23 23-7H39ZM46 23 23 7H39Z"
+                fill="#0b131a" stroke="#677985" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M-52-21-50-9m-2 30 2-12M45-21 36-7m9 28-9-14" fill="none" stroke="#343f47" stroke-width="1.4" />
+              <path d="M-58-7Q-51-17-32-20L-5-19Q12-18 19-9L24 0 19 9Q12 18-5 19L-32 20Q-51 17-58 7Z"
+                fill="url(#race-carbon)" stroke="#45565f" />
+              <path d="M-47-16-20-20-3-17-10-14-36-12Zm0 32 27 4 17-3-7-3-26-2Z" fill="url(#race-weave)" />
+
+              <!-- Wings, endplates and rear-wing flap -->
+              <path d="M-77-22-62-19-60-12V12l-2 7-15 3-2-4v-36Z" fill="url(#race-carbon)" stroke="#65747c" stroke-width="1.1" />
+              <path d="M-79-19-65-22m-14 41 14 3" stroke="#9caeb3" stroke-width="1.15" stroke-linecap="round" />
+              <path d="M-76-18V18l10-2v-32Z" fill="url(#race-weave)" />
+              <path d="M-62-14Q-65 0-62 14" fill="none" stroke="#243942" stroke-width="2" />
+              <path class="race-flap" d="M-76-17v34l8-1.7v-30.6Z" fill="#1b363b" stroke="#6acabd" stroke-width="1.4" />
+              <path d="M-78-1.8v3.6" stroke="#e5796d" stroke-width="1.7" stroke-linecap="round" />
+
+              <path d="M63-28 75-26Q79-15 79 0t-4 26l-12 2 2-8-7-14V-6l7-14Z" fill="url(#race-carbon)" stroke="#7b8b94" stroke-width="1" />
+              <path d="M65-27 73-25 73-17 68-6M65 27l8-2v-8L68 6M75-23Q77-14 77-6m-2 29q2-9 2-17"
+                fill="none" stroke="#4f6975" stroke-width="1.3" />
+              <path d="M65-28 74-26m-9 54 9-2" stroke="#6bdbcb" stroke-width="1.4" stroke-linecap="round" />
+
+              <!-- Sculpted sidepods, engine cover and nose -->
+              <path d="M-61-4C-44-4-39-15-20-16Q-9-17 2-13L16-7Q33-5 64-4L75-2.5v5L64 4Q33 5 16 7L2 13Q-9 17-20 16C-39 15-44 4-61 4Z"
+                fill="url(#race-silver)" stroke="#61717b" stroke-width=".9" />
+              <path d="M-61-3.2C-42-4-39-9-27-11Q-15-13-8-9L-6-3v6l-2 6q-7 4-19 2C-39 9-42 4-61 3.2Z"
+                fill="url(#race-carbon)" />
+              <path d="M-45 0Q-30-1-18-7L-13-4V4l-5 3Q-30 1-45 0Z" fill="#536570" stroke="#99a9ae" stroke-width=".65" />
+              <path d="M-33-10Q-16-18-2-12l11 4M-33 10q17 8 31 2l11-4" fill="none" stroke="#5bd2c1" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M-16-14Q-5-15 3-11l8 3m-27 22q11 1 19-3l8-3M32-3 65-2" fill="none" stroke="#ecf4f5" stroke-width=".85" opacity=".72" />
+              <path d="M40-1.3h8m-4 2.6h5" stroke="#1f4f55" stroke-width="1.05" stroke-linecap="round" />
+
+              <!-- Cockpit, helmet and halo -->
+              <path d="M-14 0q0-8 12-8c7 0 14 3 16 8-2 5-9 8-16 8Q-14 8-14 0Z" fill="#080d12" stroke="#84969e" />
+              <ellipse cx="-3" rx="5.4" ry="5.1" fill="#e2cf85" />
+              <path d="M-1.7-4 1.8-2v4l-3.5 2Z" fill="#263d4b" />
+              <path d="M-12-5Q4-10 13-.8L19 0l-6 .8Q4 10-12 5" fill="none" stroke="#1a262e" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M-11-5Q4-9 12-.8m-23 5.8Q4 9 12 .8" fill="none" stroke="#b3bfc2" stroke-width=".85" stroke-linecap="round" />
+
+              <use href="#race-rear-tire" x="-56" y="-23.5" />
+              <use href="#race-rear-tire" x="-56" y="23.5" />
+              <g transform="translate(46 -23)"><use class="race-steering" href="#race-front-tire" /></g>
+              <g transform="translate(46 23)"><use class="race-steering" href="#race-front-tire" /></g>
+            </svg>
+          </div>
+
+          <aside class="race-telemetry" aria-label="Simulated racing telemetry">
+            <div class="race-panel-head">
+              <h2><span class="race-indicator" aria-hidden="true"></span>Simulated telemetry</h2>
+              <a href="https://f1-hub-test.vercel.app/" target="_blank" rel="noopener noreferrer">F1Hub <span aria-hidden="true">↗</span></a>
+              <button class="race-pause" type="button" aria-label="Pause racing simulation">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
+                  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="race-icon-pause" d="M6 4v8m4-8v8" />
+                  <path class="race-icon-play" d="m6 4 6 4-6 4Z" />
+                </svg>
+              </button>
+            </div>
+            <dl class="race-readouts">
+              <div class="race-speed"><dt>Speed <span>km/h</span></dt><dd data-race="speed">0</dd></div>
+              <div class="race-gear"><dt>Gear</dt><dd data-race="gear">1</dd></div>
+              <div class="race-pedal race-throttle">
+                <dt>Throttle</dt>
+                <dd><span class="race-meter" aria-hidden="true"><i data-race="throttle-bar"></i></span><span data-race="throttle">0%</span></dd>
+              </div>
+              <div class="race-pedal race-brake">
+                <dt>Brake</dt>
+                <dd><span class="race-meter" aria-hidden="true"><i data-race="brake-bar"></i></span><span data-race="brake">0%</span></dd>
+              </div>
+              <div class="race-graph" aria-hidden="true">
+                <dt>Speed trace</dt>
+                <dd>
+                  <svg viewBox="0 0 112 26" preserveAspectRatio="none">
+                    <path class="race-graph-grid" d="M0 5h112M0 15h112M0 25h112M28 0v26M56 0v26M84 0v26" />
+                    <path class="race-graph-line" />
+                  </svg>
+                </dd>
+              </div>
+            </dl>
+            <dl class="race-timing">
+              <div><dt>Lap</dt><dd data-race="lap">01</dd></div>
+              <div><dt>Time</dt><dd data-race="time">0:00.000</dd></div>
+              <div><dt>Best</dt><dd data-race="best">—</dd></div>
+              <div><dt>Sector</dt><dd data-race="sector">1</dd></div>
+              <div class="race-drs"><dt>DRS</dt><dd data-race="drs">Off</dd></div>
+            </dl>
+          </aside>
         </div>
       </div>
     </section>

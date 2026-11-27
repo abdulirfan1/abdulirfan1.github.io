@@ -1,0 +1,320 @@
+/* Portfolio hero race. The model has no DOM dependency beyond initial SVG sampling. */
+(() => {
+  if (typeof portfolioRace === 'undefined') return;
+
+  const { settings, layouts, sectorBounds, createCircuit, createDrive, advanceDrive } = portfolioRace;
+  const stage = document.querySelector('.race-stage');
+  if (!stage) return;
+
+  const scene = stage.querySelector('.race-scene');
+  const circuitArt = scene.querySelector('.race-circuit');
+  const line = scene.querySelector('#race-line');
+  const car = scene.querySelector('#f1-topdown');
+  const steering = [...car.querySelectorAll('.race-steering')];
+  const flap = car.querySelector('.race-flap');
+  const trail = scene.querySelector('.race-trail');
+  const panel = stage.querySelector('.race-telemetry');
+  const pause = panel.querySelector('.race-pause');
+  const readouts = Object.fromEntries([...panel.querySelectorAll('[data-race]')].map(node => [node.dataset.race, node]));
+  const graph = panel.querySelector('.race-graph-line');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 680px)');
+  const wide = matchMedia('(min-width: 1120px)');
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  const drive = createDrive();
+  const speedHistory = [];
+  const trailHistory = [];
+  const trailPaths = [];
+  const circuits = new Map();
+  let layout;
+  let circuit;
+  let scale;
+  let offsetX;
+  let offsetY;
+  let rearOffset;
+  let frame;
+  let lastFrame;
+  let nextTelemetry = 0;
+  let nextTrailSample = 0;
+  let visible = false;
+  let pageActive = true;
+  let userPaused = false;
+  let motionOptIn = false;
+  const root = document.documentElement;
+  let held = root.dataset.swarm === 'pending' || root.dataset.swarm === 'building';
+
+  function createSVG(name, attributes = {}) {
+    const element = document.createElementNS(svgNS, name);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return element;
+  }
+
+  function coordinate(value) {
+    return value.toFixed(2);
+  }
+
+  function offsetPoint(distance, offset) {
+    const { x, y, dx, dy } = circuit.position(distance);
+    return [x - dy * offset, y + dx * offset];
+  }
+
+  function trace(start, end, offset) {
+    const count = Math.ceil((end - start) / 4);
+    const points = [];
+    for (let i = 0; i <= count; i++) {
+      points.push(offsetPoint(start + (end - start) * i / count, offset).map(coordinate).join(' '));
+    }
+    return 'M' + points.join('L');
+  }
+
+  function drawCircuit() {
+    const viewBox = `0 0 ${layout.width} ${layout.height}`;
+    circuitArt.setAttribute('viewBox', viewBox);
+    trail.setAttribute('viewBox', viewBox);
+    const [start, end] = layout.drs;
+    circuitArt.querySelector('.race-drs-zone').setAttribute('d', trace(start, end, -12));
+    circuitArt.querySelector('.race-kerbs').setAttribute('d', layout.kerbs.map(([from, to, offset]) =>
+      trace(from * circuit.length, to * circuit.length, offset)).join(' '));
+
+    const markers = circuitArt.querySelector('.race-markers');
+    markers.replaceChildren();
+    const [x, y] = offsetPoint(0, 0);
+    const finish = createSVG('g', { class: 'race-finish-mark', transform: `translate(${x} ${y})` });
+    for (let row = 0; row < 6; row++) {
+      finish.append(createSVG('rect', { x: row % 2 ? -2.5 : 0, y: -7.5 + row * 2.5, width: 2.5, height: 2.5 }));
+    }
+    markers.append(finish);
+
+    function label(text, distance, offset, className) {
+      const [x, y] = offsetPoint(distance, offset);
+      const element = createSVG('text', { x, y: y + 3, class: className });
+      element.textContent = text;
+      markers.append(element);
+    }
+
+    sectorBounds.forEach((fraction, i) => {
+      const distance = fraction * circuit.length;
+      if (i) {
+        const [x1, y1] = offsetPoint(distance, -7);
+        const [x2, y2] = offsetPoint(distance, 7);
+        markers.append(createSVG('line', { x1, y1, x2, y2, class: 'race-sector-mark' }));
+      }
+      label(`S${i + 1}`, distance, 22, 'race-sector-label');
+    });
+    label('DRS ZONE', (start + end) / 2, -25, 'race-drs-label');
+  }
+
+  function resize() {
+    const nextLayout = compact.matches ? layouts.compact : layouts.full;
+    if (nextLayout !== layout) {
+      const progress = circuit ? drive.distance / circuit.length : 0;
+      layout = nextLayout;
+      if (!circuits.has(layout)) circuits.set(layout, createCircuit(line, layout));
+      else line.setAttribute('d', layout.path);
+      circuit = circuits.get(layout);
+      drive.distance = progress * circuit.length;
+      if (!circuit.canOpenDRS(drive.distance)) {
+        drive.drs = false;
+        drive.flap = 0;
+      }
+      drawCircuit();
+    }
+
+    const width = scene.clientWidth;
+    const height = scene.clientHeight;
+    scale = Math.min(width / layout.width, height / layout.height);
+    offsetX = (width - layout.width * scale) / 2;
+    offsetY = (height - layout.height * scale) / 2;
+    rearOffset = scale ? car.clientWidth * 0.46 / scale : 0;
+    trailHistory.length = 0;
+    nextTrailSample = drive.elapsed;
+    drawTrail();
+    drawCar();
+    updateReadouts();
+  }
+
+  function drawCar() {
+    const pose = circuit.position(drive.distance);
+    const x = offsetX + pose.x * scale;
+    const y = offsetY + pose.y * scale;
+    car.style.transform = `translate3d(${coordinate(x)}px, ${coordinate(y)}px, 0) translate(-50%, -50%) rotate(${coordinate(pose.angle)}deg)`;
+    const steeringOffset = Math.abs(drive.steering) * 0.11;
+    setTransform(steering[0], `rotate(${(drive.steering - steeringOffset).toFixed(1)})`);
+    setTransform(steering[1], `rotate(${(drive.steering + steeringOffset).toFixed(1)})`);
+    setTransform(flap, `translate(-76 0) scale(${coordinate(1 - drive.flap * 0.7)} 1) translate(76 0)`);
+    return pose;
+  }
+
+  function setTransform(element, transform) {
+    if (element.getAttribute('transform') !== transform) element.setAttribute('transform', transform);
+  }
+
+  function sampleTrail(pose) {
+    if (drive.speed > 2) {
+      trailHistory.push({
+        x: coordinate(pose.x - pose.dx * rearOffset),
+        y: coordinate(pose.y - pose.dy * rearOffset),
+        time: drive.elapsed,
+        braking: drive.brake > 0.12
+      });
+    }
+
+    while (trailHistory.length > trailPaths.length + 1 ||
+      (trailHistory.length && drive.elapsed - trailHistory[0].time > settings.trailDuration)) {
+      trailHistory.shift();
+    }
+    drawTrail();
+  }
+
+  function drawTrail() {
+    trailPaths.forEach((path, i) => {
+      const newer = trailHistory.at(-1 - i);
+      const older = trailHistory.at(-2 - i);
+      if (!older) {
+        path.removeAttribute('d');
+        return;
+      }
+      const strength = Math.max(0, 1 - (drive.elapsed - older.time) / settings.trailDuration);
+      path.setAttribute('d', `M${newer.x} ${newer.y}L${older.x} ${older.y}`);
+      path.setAttribute('opacity', coordinate(0.52 * strength ** 1.6));
+      path.toggleAttribute('data-braking', newer.braking);
+    });
+  }
+
+  function timeLabel(seconds) {
+    const ms = Math.floor(seconds * 1000);
+    return `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`;
+  }
+
+  function updateReadouts() {
+    if (!settings.showTelemetry) return;
+
+    const values = {
+      speed: Math.round(drive.speed * 3.6),
+      gear: drive.gear,
+      throttle: `${Math.round(drive.throttle * 100)}%`,
+      brake: `${Math.round(drive.brake * 100)}%`,
+      lap: String(drive.lap).padStart(2, '0'),
+      time: timeLabel(drive.lapTime),
+      best: drive.bestTime === null ? '—' : timeLabel(drive.bestTime),
+      sector: circuit.sector(drive.distance),
+      drs: drive.drs ? 'Open' : 'Off'
+    };
+    for (const [name, value] of Object.entries(values)) {
+      if (readouts[name].textContent !== String(value)) readouts[name].textContent = value;
+    }
+    readouts.drs.toggleAttribute('data-active', drive.drs);
+    readouts['throttle-bar'].style.transform = `scaleX(${coordinate(drive.throttle)})`;
+    readouts['brake-bar'].style.transform = `scaleX(${coordinate(drive.brake)})`;
+  }
+
+  function sampleSpeed() {
+    const capacity = 48;
+    speedHistory.push(drive.speed);
+    if (speedHistory.length > capacity) speedHistory.shift();
+    if (!wide.matches) return;
+
+    const points = speedHistory.map((speed, index) => {
+      const x = (capacity - speedHistory.length + index) * 112 / (capacity - 1);
+      const y = 25 - 23 * speed / settings.topSpeed;
+      return `${coordinate(x)} ${coordinate(y)}`;
+    });
+    graph.setAttribute('d', 'M' + points.join('L'));
+  }
+
+  function animate(now) {
+    if (lastFrame !== undefined) {
+      // Avoid a jump after a prolonged main-thread stall.
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      if (dt > 0) advanceDrive(drive, circuit, dt);
+      const pose = drawCar();
+      if (trailPaths.length && !motion.matches && drive.elapsed >= nextTrailSample) {
+        sampleTrail(pose);
+        nextTrailSample = drive.elapsed + (compact.matches ? 0.065 : 0.044);
+      }
+      if (settings.showTelemetry && drive.elapsed >= nextTelemetry) {
+        updateReadouts();
+        sampleSpeed();
+        nextTelemetry = drive.elapsed + settings.telemetryInterval;
+      }
+    }
+    lastFrame = now;
+    frame = requestAnimationFrame(animate);
+  }
+
+  function isPaused() {
+    return userPaused || (motion.matches && !motionOptIn);
+  }
+
+  function sync() {
+    const paused = isPaused();
+    stage.toggleAttribute('data-paused', paused);
+    pause.setAttribute('aria-label', paused ? 'Resume racing simulation' : 'Pause racing simulation');
+
+    if (paused || held || !visible || !pageActive || document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = undefined;
+      lastFrame = undefined;
+      updateReadouts();
+    } else if (frame === undefined) {
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  if (!settings.showTelemetry) {
+    panel.querySelector('h2').lastChild.textContent = 'Racing simulation';
+    panel.querySelector('.race-readouts').hidden = true;
+    panel.querySelector('.race-timing').hidden = true;
+  }
+  if (settings.trailDuration > 0) {
+    for (let i = 0; i < Math.ceil(settings.trailDuration / 0.044); i++) {
+      const path = createSVG('path');
+      trailPaths.push(path);
+      trail.append(path);
+    }
+  }
+
+  resize();
+  stage.dataset.ready = '';
+  sync();
+  new ResizeObserver(resize).observe(scene);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= 0.01;
+    sync();
+  }, { threshold: 0.01 }).observe(stage);
+
+  pause.addEventListener('click', () => {
+    if (isPaused()) {
+      userPaused = false;
+      motionOptIn = motion.matches;
+    } else {
+      userPaused = true;
+    }
+    sync();
+  });
+  motion.addEventListener('change', () => {
+    motionOptIn = false;
+    trailHistory.length = 0;
+    drawTrail();
+    sync();
+  });
+  compact.addEventListener('change', resize);
+  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('swarm:start', () => {
+    held = true;
+    sync();
+  });
+  document.addEventListener('swarm:end', () => {
+    held = false;
+    sync();
+  });
+  window.addEventListener('pagehide', () => {
+    pageActive = false;
+    sync();
+  });
+  window.addEventListener('pageshow', () => {
+    pageActive = true;
+    sync();
+  });
+})();

@@ -392,7 +392,7 @@
     const title = type(name);
     const role = type(part('role'));
     const intro = type(part('intro'));
-    const car = place(part('car'), point(mobile ? 35 : 75, 33), mobile);
+    const car = place(part('car'), point(mobile ? 12 : 20, 12), mobile);
     const buttons = group('button').map((element, index) => {
       const start = mobile ? 2.50 + index * 0.41 : 2.82 + index * 0.50;
       const offset = point(index % 2 === 0 ? -20 : 24, mobile ? 18 : 25);

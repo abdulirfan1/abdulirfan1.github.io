@@ -182,26 +182,6 @@ header {
 }
 
 /* ============================================================
-   F1 CAR — top-down roaming
-   ============================================================ */
-.hero-car-track {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-#f1-topdown {
-  position: absolute;
-  width: 132px;
-  height: 56px;
-  opacity: 0.18;
-  z-index: 0;
-  transform-origin: center center;
-  will-change: transform, left, top;
-}
-
-/* ============================================================
    HERO
    ============================================================ */
 #hero {
