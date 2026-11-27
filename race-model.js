@@ -136,15 +136,8 @@ const portfolioRace = (() => {
     };
   }
 
-  function step(state, circuit, dt) {
-    const { speed, distance } = state;
-    const lookahead = 6.5;
-    const target = circuit.speedLimit(distance + lookahead / circuit.metersPerUnit);
-    const demand = (target ** 2 - speed ** 2) / (2 * lookahead);
-    const inDRSZone = circuit.canOpenDRS(distance);
-    state.drs = inDRSZone && speed > 31 && demand > 0 && state.throttle > 0.48 && state.brake < 0.06;
-
-    const kmh = speed * 3.6;
+  function updateGear(state, dt) {
+    const kmh = state.speed * 3.6;
     state.shiftTime = Math.max(0, state.shiftTime - dt);
     if (!state.shiftTime && state.gear < 8 && kmh >= shiftSpeeds[state.gear - 1]) {
       state.gear++;
@@ -153,6 +146,23 @@ const portfolioRace = (() => {
       state.gear--;
       state.shiftTime = 0.1;
     }
+  }
+
+  // Estimate engine speed from road speed and the selected automatic ratio.
+  function engineRPM(state) {
+    const shiftSpeed = shiftSpeeds[state.gear - 1] ?? settings.topSpeed * 3.6;
+    return clamp(state.speed * 3.6 / shiftSpeed * 11400, 4300, 12500);
+  }
+
+  function step(state, circuit, dt) {
+    const { speed, distance } = state;
+    const lookahead = 6.5;
+    const target = circuit.speedLimit(distance + lookahead / circuit.metersPerUnit);
+    const demand = (target ** 2 - speed ** 2) / (2 * lookahead);
+    const inDRSZone = circuit.canOpenDRS(distance);
+    state.drs = inDRSZone && speed > 31 && demand > 0 && state.throttle > 0.48 && state.brake < 0.06;
+
+    updateGear(state, dt);
 
     const topSpeed = settings.topSpeed * (state.drs ? 1 : 0.92);
     const driveForce = settings.driveAcceleration * Math.max(0.04, 1 - (speed / topSpeed) ** 2);
@@ -192,5 +202,5 @@ const portfolioRace = (() => {
     for (let i = 0; i < steps; i++) step(state, circuit, duration / steps);
   }
 
-  return { settings, layouts, sectorBounds, createCircuit, createDrive, advanceDrive };
+  return { settings, layouts, sectorBounds, createCircuit, createDrive, advanceDrive, updateGear, engineRPM };
 })();

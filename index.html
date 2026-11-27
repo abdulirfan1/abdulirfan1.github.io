@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="race.css" />
   <script src="script.js"></script>
   <script src="race-model.js" defer></script>
+  <script src="race-trial.js" defer></script>
+  <script src="race-manual.js" defer></script>
+  <script src="race-input.js" defer></script>
   <script src="race.js" defer></script>
 </head>
 
@@ -84,113 +87,130 @@
         </div>
 
         <div class="race-stage">
-          <div class="race-scene" aria-hidden="true">
-            <svg class="race-circuit" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <path id="race-line" />
-                <pattern id="race-asphalt" width="6" height="6" patternUnits="userSpaceOnUse">
-                  <path d="M1 1h1m2 3h1M1 5h.5" stroke="#c4d7d9" stroke-width=".5" opacity=".15" />
-                </pattern>
-              </defs>
-              <path class="race-runoff" />
-              <use href="#race-line" class="race-track-edge" />
-              <use href="#race-line" class="race-track-surface" />
-              <use href="#race-line" class="race-track-texture" />
-              <use href="#race-line" class="race-track-line" />
-              <path class="race-kerbs" />
-              <path class="race-kerbs race-kerbs-red" />
-              <path class="race-drs-zone" />
-              <g class="race-markers"></g>
-            </svg>
-            <svg class="race-trail" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="race-track-area">
+            <div class="race-scene" aria-hidden="true" role="group" aria-label="Driving circuit" aria-describedby="race-key-hint">
+              <svg class="race-circuit" aria-hidden="true" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <path id="race-line" />
+                  <pattern id="race-asphalt" width="6" height="6" patternUnits="userSpaceOnUse">
+                    <path d="M1 1h1m2 3h1M1 5h.5" stroke="#c4d7d9" stroke-width=".5" opacity=".15" />
+                  </pattern>
+                </defs>
+                <path class="race-runoff" />
+                <use href="#race-line" class="race-track-edge" />
+                <use href="#race-line" class="race-track-surface" />
+                <use href="#race-line" class="race-track-texture" />
+                <use href="#race-line" class="race-track-line" />
+                <path class="race-kerbs" />
+                <path class="race-kerbs race-kerbs-red" />
+                <path class="race-drs-zone" />
+                <g class="race-markers"></g>
+              </svg>
+              <svg class="race-trail" aria-hidden="true" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg"></svg>
 
-            <!-- Original ground-effect car, facing +x. The wheel pivots and flap are animated in race.js. -->
-            <svg id="f1-topdown" data-swarm-part="car" viewBox="-82 -33 164 66" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="race-silver" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-                  <stop stop-color="#4a5b65" />
-                  <stop offset=".26" stop-color="#a4b3b9" />
-                  <stop offset=".47" stop-color="#e1ebed" />
-                  <stop offset=".62" stop-color="#82929c" />
-                  <stop offset="1" stop-color="#3f505b" />
-                </linearGradient>
-                <linearGradient id="race-carbon" x2="0" y2="1" gradientUnits="objectBoundingBox">
-                  <stop stop-color="#35454d" />
-                  <stop offset=".42" stop-color="#1a252c" />
-                  <stop offset=".75" stop-color="#080f15" />
-                  <stop offset="1" stop-color="#36454e" />
-                </linearGradient>
-                <linearGradient id="race-rubber" x2="0" y2="1" gradientUnits="objectBoundingBox">
-                  <stop stop-color="#090d11" />
-                  <stop offset=".2" stop-color="#303940" />
-                  <stop offset=".52" stop-color="#171e25" />
-                  <stop offset=".8" stop-color="#212a30" />
-                  <stop offset="1" stop-color="#080d11" />
-                </linearGradient>
-                <pattern id="race-weave" width="4" height="4" patternUnits="userSpaceOnUse">
-                  <path d="M0 0h2v2H0zm2 2h2v2H2z" fill="#95aab4" opacity=".18" />
-                </pattern>
-                <g id="race-front-tire">
-                  <rect x="-10.7" y="-6" width="21.4" height="12" rx="3.2" fill="url(#race-rubber)" stroke="#55636c" stroke-width=".8" />
-                  <path d="M-7.5-5H7.5M-8 4.8H8" stroke="#748089" stroke-width=".55" opacity=".7" />
-                  <path d="M-2-5.1h4" stroke="#d9b17b" stroke-width="1.05" />
-                </g>
-                <g id="race-rear-tire">
-                  <rect x="-11.6" y="-7.3" width="23.2" height="14.6" rx="3.5" fill="url(#race-rubber)" stroke="#55636c" stroke-width=".8" />
-                  <path d="M-8.5-6.4h17m-17 12.8h17" stroke="#748089" stroke-width=".55" opacity=".7" />
-                  <path d="M-2-6.4h4" stroke="#d9b17b" stroke-width="1.05" />
-                </g>
-              </defs>
+              <!-- Original ground-effect car, facing +x. The wheel pivots and flap are animated in race.js. -->
+              <svg id="f1-topdown" aria-hidden="true" data-swarm-part="car" viewBox="-82 -33 164 66" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="race-silver" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                    <stop stop-color="#4a5b65" />
+                    <stop offset=".26" stop-color="#a4b3b9" />
+                    <stop offset=".47" stop-color="#e1ebed" />
+                    <stop offset=".62" stop-color="#82929c" />
+                    <stop offset="1" stop-color="#3f505b" />
+                  </linearGradient>
+                  <linearGradient id="race-carbon" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                    <stop stop-color="#35454d" />
+                    <stop offset=".42" stop-color="#1a252c" />
+                    <stop offset=".75" stop-color="#080f15" />
+                    <stop offset="1" stop-color="#36454e" />
+                  </linearGradient>
+                  <linearGradient id="race-rubber" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                    <stop stop-color="#090d11" />
+                    <stop offset=".2" stop-color="#303940" />
+                    <stop offset=".52" stop-color="#171e25" />
+                    <stop offset=".8" stop-color="#212a30" />
+                    <stop offset="1" stop-color="#080d11" />
+                  </linearGradient>
+                  <pattern id="race-weave" width="4" height="4" patternUnits="userSpaceOnUse">
+                    <path d="M0 0h2v2H0zm2 2h2v2H2z" fill="#95aab4" opacity=".18" />
+                  </pattern>
+                  <g id="race-front-tire">
+                    <rect x="-10.7" y="-6" width="21.4" height="12" rx="3.2" fill="url(#race-rubber)" stroke="#55636c" stroke-width=".8" />
+                    <path d="M-7.5-5H7.5M-8 4.8H8" stroke="#748089" stroke-width=".55" opacity=".7" />
+                    <path d="M-2-5.1h4" stroke="#d9b17b" stroke-width="1.05" />
+                  </g>
+                  <g id="race-rear-tire">
+                    <rect x="-11.6" y="-7.3" width="23.2" height="14.6" rx="3.5" fill="url(#race-rubber)" stroke="#55636c" stroke-width=".8" />
+                    <path d="M-8.5-6.4h17m-17 12.8h17" stroke="#748089" stroke-width=".55" opacity=".7" />
+                    <path d="M-2-6.4h4" stroke="#d9b17b" stroke-width="1.05" />
+                  </g>
+                </defs>
 
-              <!-- Suspension wishbones and floor -->
-              <path d="M-57-23-36-12H-52ZM-57 23-36 12H-52ZM46-23 23-7H39ZM46 23 23 7H39Z"
-                fill="#0b131a" stroke="#677985" stroke-width="1.6" stroke-linejoin="round" />
-              <path d="M-52-21-50-9m-2 30 2-12M45-21 36-7m9 28-9-14" fill="none" stroke="#343f47" stroke-width="1.4" />
-              <path d="M-58-7Q-51-17-32-20L-5-19Q12-18 19-9L24 0 19 9Q12 18-5 19L-32 20Q-51 17-58 7Z"
-                fill="url(#race-carbon)" stroke="#45565f" />
-              <path d="M-47-16-20-20-3-17-10-14-36-12Zm0 32 27 4 17-3-7-3-26-2Z" fill="url(#race-weave)" />
+                <!-- Suspension wishbones and floor -->
+                <path d="M-57-23-36-12H-52ZM-57 23-36 12H-52ZM46-23 23-7H39ZM46 23 23 7H39Z"
+                  fill="#0b131a" stroke="#677985" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="M-52-21-50-9m-2 30 2-12M45-21 36-7m9 28-9-14" fill="none" stroke="#343f47" stroke-width="1.4" />
+                <path d="M-58-7Q-51-17-32-20L-5-19Q12-18 19-9L24 0 19 9Q12 18-5 19L-32 20Q-51 17-58 7Z"
+                  fill="url(#race-carbon)" stroke="#45565f" />
+                <path d="M-47-16-20-20-3-17-10-14-36-12Zm0 32 27 4 17-3-7-3-26-2Z" fill="url(#race-weave)" />
 
-              <!-- Wings, endplates and rear-wing flap -->
-              <path d="M-77-22-62-19-60-12V12l-2 7-15 3-2-4v-36Z" fill="url(#race-carbon)" stroke="#65747c" stroke-width="1.1" />
-              <path d="M-79-19-65-22m-14 41 14 3" stroke="#9caeb3" stroke-width="1.15" stroke-linecap="round" />
-              <path d="M-76-18V18l10-2v-32Z" fill="url(#race-weave)" />
-              <path d="M-62-14Q-65 0-62 14" fill="none" stroke="#243942" stroke-width="2" />
-              <path class="race-flap" d="M-76-17v34l8-1.7v-30.6Z" fill="#1b363b" stroke="#6acabd" stroke-width="1.4" />
-              <path d="M-78-1.8v3.6" stroke="#e5796d" stroke-width="1.7" stroke-linecap="round" />
+                <!-- Wings, endplates and rear-wing flap -->
+                <path d="M-77-22-62-19-60-12V12l-2 7-15 3-2-4v-36Z" fill="url(#race-carbon)" stroke="#65747c" stroke-width="1.1" />
+                <path d="M-79-19-65-22m-14 41 14 3" stroke="#9caeb3" stroke-width="1.15" stroke-linecap="round" />
+                <path d="M-76-18V18l10-2v-32Z" fill="url(#race-weave)" />
+                <path d="M-62-14Q-65 0-62 14" fill="none" stroke="#243942" stroke-width="2" />
+                <path class="race-flap" d="M-76-17v34l8-1.7v-30.6Z" fill="#1b363b" stroke="#6acabd" stroke-width="1.4" />
+                <path d="M-78-1.8v3.6" stroke="#e5796d" stroke-width="1.7" stroke-linecap="round" />
 
-              <path d="M63-28 75-26Q79-15 79 0t-4 26l-12 2 2-8-7-14V-6l7-14Z" fill="url(#race-carbon)" stroke="#7b8b94" stroke-width="1" />
-              <path d="M65-27 73-25 73-17 68-6M65 27l8-2v-8L68 6M75-23Q77-14 77-6m-2 29q2-9 2-17"
-                fill="none" stroke="#4f6975" stroke-width="1.3" />
-              <path d="M65-28 74-26m-9 54 9-2M71-18q2 9 1 14m-1 22q2-9 1-14" stroke="#6bdbcb" stroke-width="1.4" stroke-linecap="round" />
+                <path d="M63-28 75-26Q79-15 79 0t-4 26l-12 2 2-8-7-14V-6l7-14Z" fill="url(#race-carbon)" stroke="#7b8b94" stroke-width="1" />
+                <path d="M65-27 73-25 73-17 68-6M65 27l8-2v-8L68 6M75-23Q77-14 77-6m-2 29q2-9 2-17"
+                  fill="none" stroke="#4f6975" stroke-width="1.3" />
+                <path d="M65-28 74-26m-9 54 9-2M71-18q2 9 1 14m-1 22q2-9 1-14" stroke="#6bdbcb" stroke-width="1.4" stroke-linecap="round" />
 
-              <!-- Sculpted sidepods, engine cover and nose -->
-              <path d="M-61-4C-44-4-39-15-20-16Q-9-17 2-13L16-7Q33-5 64-4L75-2.5v5L64 4Q33 5 16 7L2 13Q-9 17-20 16C-39 15-44 4-61 4Z"
-                fill="url(#race-silver)" stroke="#61717b" stroke-width=".9" />
-              <path d="M-61-3.2C-42-4-39-9-27-11Q-15-13-8-9L-6-3v6l-2 6q-7 4-19 2C-39 9-42 4-61 3.2Z"
-                fill="url(#race-carbon)" />
-              <path d="M-45 0Q-30-1-18-7L-13-4V4l-5 3Q-30 1-45 0Z" fill="#536570" stroke="#99a9ae" stroke-width=".65" />
-              <path d="M-33-10Q-16-18-2-12l11 4M-33 10q17 8 31 2l11-4" fill="none" stroke="#5bd2c1" stroke-width="2.6" stroke-linecap="round" />
-              <path d="M-16-14Q-5-15 3-11l8 3m-27 22q11 1 19-3l8-3M32-3 65-2" fill="none" stroke="#ecf4f5" stroke-width=".85" opacity=".72" />
-              <path d="M40-1.3h8m-4 2.6h5M-23 0h7" stroke="#1f4f55" stroke-width="1.05" stroke-linecap="round" />
+                <!-- Sculpted sidepods, engine cover and nose -->
+                <path d="M-61-4C-44-4-39-15-20-16Q-9-17 2-13L16-7Q33-5 64-4L75-2.5v5L64 4Q33 5 16 7L2 13Q-9 17-20 16C-39 15-44 4-61 4Z"
+                  fill="url(#race-silver)" stroke="#61717b" stroke-width=".9" />
+                <path d="M-61-3.2C-42-4-39-9-27-11Q-15-13-8-9L-6-3v6l-2 6q-7 4-19 2C-39 9-42 4-61 3.2Z"
+                  fill="url(#race-carbon)" />
+                <path d="M-45 0Q-30-1-18-7L-13-4V4l-5 3Q-30 1-45 0Z" fill="#536570" stroke="#99a9ae" stroke-width=".65" />
+                <path d="M-33-10Q-16-18-2-12l11 4M-33 10q17 8 31 2l11-4" fill="none" stroke="#5bd2c1" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M-16-14Q-5-15 3-11l8 3m-27 22q11 1 19-3l8-3M32-3 65-2" fill="none" stroke="#ecf4f5" stroke-width=".85" opacity=".72" />
+                <path d="M40-1.3h8m-4 2.6h5M-23 0h7" stroke="#1f4f55" stroke-width="1.05" stroke-linecap="round" />
 
-              <!-- Cockpit, helmet and halo -->
-              <path d="M-14 0q0-8 12-8c7 0 14 3 16 8-2 5-9 8-16 8Q-14 8-14 0Z" fill="#080d12" stroke="#84969e" />
-              <ellipse cx="-3" rx="5.4" ry="5.1" fill="#e2cf85" />
-              <path d="M-1.7-4 1.8-2v4l-3.5 2Z" fill="#263d4b" />
-              <path d="M-12-5Q4-10 13-.8L19 0l-6 .8Q4 10-12 5" fill="none" stroke="#1a262e" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M-11-5Q4-9 12-.8m-23 5.8Q4 9 12 .8" fill="none" stroke="#b3bfc2" stroke-width=".85" stroke-linecap="round" />
+                <!-- Cockpit, helmet and halo -->
+                <path d="M-14 0q0-8 12-8c7 0 14 3 16 8-2 5-9 8-16 8Q-14 8-14 0Z" fill="#080d12" stroke="#84969e" />
+                <ellipse cx="-3" rx="5.4" ry="5.1" fill="#e2cf85" />
+                <path d="M-1.7-4 1.8-2v4l-3.5 2Z" fill="#263d4b" />
+                <path d="M-12-5Q4-10 13-.8L19 0l-6 .8Q4 10-12 5" fill="none" stroke="#1a262e" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M-11-5Q4-9 12-.8m-23 5.8Q4 9 12 .8" fill="none" stroke="#b3bfc2" stroke-width=".85" stroke-linecap="round" />
 
-              <use href="#race-rear-tire" x="-56" y="-23.5" />
-              <use href="#race-rear-tire" x="-56" y="23.5" />
-              <g transform="translate(46 -23)"><use class="race-steering" href="#race-front-tire" /></g>
-              <g transform="translate(46 23)"><use class="race-steering" href="#race-front-tire" /></g>
-            </svg>
+                <use href="#race-rear-tire" x="-56" y="-23.5" />
+                <use href="#race-rear-tire" x="-56" y="23.5" />
+                <g transform="translate(46 -23)"><use class="race-steering" href="#race-front-tire" /></g>
+                <g transform="translate(46 23)"><use class="race-steering" href="#race-front-tire" /></g>
+              </svg>
+            </div>
+            <div class="race-touch" aria-label="Touch driving controls" role="group" hidden>
+              <div>
+                <button type="button" data-race-input="left" aria-label="Steer left" tabindex="-1">←</button>
+                <button type="button" data-race-input="right" aria-label="Steer right" tabindex="-1">→</button>
+              </div>
+              <div>
+                <button type="button" data-race-input="drs" tabindex="-1">DRS</button>
+                <button type="button" data-race-input="brake" tabindex="-1">Brake</button>
+                <button type="button" data-race-input="throttle" tabindex="-1">Throttle</button>
+              </div>
+            </div>
           </div>
 
           <aside class="race-telemetry" aria-label="Simulated racing telemetry">
             <div class="race-panel-head">
-              <h2><span class="race-indicator" aria-hidden="true"></span>Simulated telemetry</h2>
+              <div class="race-panel-title">
+                <h2><span class="race-indicator" aria-hidden="true"></span>Simulated telemetry</h2>
+                <span class="race-mode-name" data-race-mode-name>Autopilot</span>
+              </div>
               <a href="https://f1-hub-test.vercel.app/" target="_blank" rel="noopener noreferrer">F1Hub <span aria-hidden="true">↗</span></a>
+              <button class="race-mode" type="button" aria-label="Drive manually" hidden>Drive</button>
               <button class="race-pause" type="button" aria-label="Pause racing simulation">
                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
                   stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -227,6 +247,27 @@
               <div><dt>Sector</dt><dd data-race="sector">1</dd></div>
               <div class="race-drs"><dt>DRS</dt><dd data-race="drs">Off</dd></div>
             </dl>
+            <div class="race-manual-panel" hidden>
+              <div class="race-manual-status">
+                <p class="race-status" data-race="status" role="status">Cross the start line</p>
+                <div class="race-tach">
+                  <span><span data-race="rpm">4,300</span> RPM</span>
+                  <div class="race-shift-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+              </div>
+              <dl class="race-trial">
+                <div><dt>Personal best</dt><dd data-race="personal">—</dd></div>
+                <div><dt>Delta</dt><dd data-race="delta">—</dd></div>
+                <div><dt>S1</dt><dd data-race="split-1">—</dd></div>
+                <div><dt>S2</dt><dd data-race="split-2">—</dd></div>
+                <div><dt>S3</dt><dd data-race="split-3">—</dd></div>
+              </dl>
+              <div class="race-manual-actions">
+                <p id="race-key-hint">WASD / arrows to drive · Space for DRS · Esc to exit</p>
+                <p class="race-touch-hint" id="race-touch-hint">Hold a pedal and steer with the arrow pads.</p>
+                <button class="race-restart" type="button">Restart session</button>
+              </div>
+            </div>
           </aside>
         </div>
       </div>

@@ -17,6 +17,9 @@ const assets = new Map([
   ['/script.js', ['script.js', 'text/javascript']],
   ['/race-model.js', ['race-model.js', 'text/javascript']],
   ['/race.js', ['race.js', 'text/javascript']],
+  ['/race-input.js', ['race-input.js', 'text/javascript']],
+  ['/race-manual.js', ['race-manual.js', 'text/javascript']],
+  ['/race-trial.js', ['race-trial.js', 'text/javascript']],
   ['/swarm.js', ['swarm.js', 'text/javascript']]
 ]);
 
@@ -687,5 +690,159 @@ test('reduced motion parks the race until the visitor opts in', async () => {
     const stopped = await racePose(page);
     await page.clock.runFor(500);
     assert.equal(await racePose(page), stopped);
+  });
+});
+
+test('manual steering, braking and DRS use the focused circuit and Escape restores autopilot', async () => {
+  await withPage(desktop, async page => {
+    await visit(page, '#hero');
+    await raceControl(page, 'Pause').click();
+    const autopilotPose = await racePose(page);
+    await page.getByRole('button', { name: 'Drive manually' }).click();
+    const scene = page.getByRole('group', { name: 'Driving circuit' });
+    assert.ok(await scene.evaluate(node => node === document.activeElement));
+    assert.equal(await raceValue(page, 'time'), '0:00.000');
+
+    await page.keyboard.down('w');
+    await page.clock.runFor(2450);
+    assert.ok(Number(await raceValue(page, 'speed')) > 100);
+    assert.ok(Number(await raceValue(page, 'gear')) > 1);
+    assert.equal(await raceValue(page, 'drs'), 'Ready');
+    await page.keyboard.press('Space');
+    await page.clock.runFor(150);
+    assert.equal(await raceValue(page, 'drs'), 'Open');
+    assert.ok(await page.locator('.race-shift-lights [data-lit]').count() > 0);
+
+    const fast = Number(await raceValue(page, 'speed'));
+    await page.keyboard.down('ArrowDown');
+    await page.keyboard.down('ArrowRight');
+    await page.clock.runFor(390);
+    assert.ok(parseInt(await raceValue(page, 'brake'), 10) > 70);
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.up('ArrowDown');
+    await page.keyboard.up('w');
+    assert.ok(Number(await raceValue(page, 'speed')) < fast);
+    assert.equal(await raceValue(page, 'drs'), 'Off');
+    assert.match(await racePose(page), /rotate\([1-9]/);
+
+    const restart = page.getByRole('button', { name: 'Restart session' });
+    await restart.focus();
+    const parked = await racePose(page);
+    await page.keyboard.down('w');
+    await page.clock.runFor(500);
+    await page.keyboard.up('w');
+    assert.equal(await racePose(page), parked);
+    assert.equal(await raceValue(page, 'status'), 'Focus the circuit to drive');
+
+    await restart.click();
+    assert.equal(await raceValue(page, 'speed'), '0');
+    assert.equal(await raceValue(page, 'time'), '0:00.000');
+    await page.keyboard.press('Escape');
+    assert.equal(await racePose(page), autopilotPose);
+    assert.ok(await raceControl(page, 'Resume').isVisible());
+    assert.ok(await page.getByRole('button', { name: 'Drive manually' }).evaluate(node => node === document.activeElement));
+  });
+});
+
+test('free driving can complete legal laps, while leaving the road and skipping gates invalidate the run', async () => {
+  await withPage(desktop, async page => {
+    await visit(page, '#hero');
+    const runs = await page.evaluate(() => {
+      const { layouts, createCircuit } = portfolioRace;
+      const { createCourse, createManualDrive, advanceManual } = portfolioRaceManual;
+      const { createSession, advanceTiming, saveBest, loadBest, deltaAt } = portfolioRaceTrial;
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+      return Object.values(layouts).map(layout => {
+        const circuit = createCircuit(document.querySelector('#race-line').cloneNode(), layout);
+        const course = createCourse(circuit, layout);
+        const width = layout.width * 0.108;
+        const driver = createManualDrive(course, width, null);
+        const dt = 1 / 60;
+        // Drive the free-moving car with test inputs and verify it passes every gate in order.
+        while (driver.elapsed < 80 && driver.session.lap === 1) {
+          const distance = driver.track.center?.distance;
+          if (distance == null) break;
+          const goal = circuit.position(distance + 9 + 0.2 * driver.speed);
+          const angle = Math.atan2(goal.y - driver.y, goal.x - driver.x) - driver.heading;
+          const turn = Math.atan2(Math.sin(angle), Math.cos(angle));
+          const target = Math.min(24, circuit.speedLimit(distance + 14) * 0.66);
+          advanceManual(driver, course, {
+            throttle: clamp((target - driver.speed) * 0.29 + 0.13, 0, 1),
+            brake: clamp((driver.speed - target) * 0.32, 0, 1),
+            steer: clamp(turn * 2.2, -1, 1)
+          }, dt);
+        }
+
+        const offRoad = createManualDrive(course, width, null);
+        let roadPeak = 0;
+        let offRoadSpeed;
+        for (let i = 0; i < 9 * 60; i++) {
+          advanceManual(offRoad, course, { throttle: 1, brake: 0, steer: 0 }, dt);
+          if (offRoad.track.surface === 'track') roadPeak = Math.max(roadPeak, offRoad.speed);
+          if (offRoad.track.wheels === 0) offRoadSpeed = offRoad.speed;
+        }
+
+        const skipped = createSession(null);
+        const before = circuit.position(circuit.length - 1);
+        const after = { ...circuit.position(1), track: { wheels: 4 } };
+        advanceTiming(skipped, course.timing, before, after, dt);
+        advanceTiming(skipped, course.timing, before, after, dt);
+        const session = driver.session;
+        if (session.personalBest) saveBest(course.timing, session.personalBest);
+        return {
+          legal: session.lastValid, time: session.bestTime, splits: session.lastSplits,
+          delta: deltaAt(session, course.timing, driver.track.center?.distance),
+          record: loadBest(course.timing)?.time, recordKey: course.timing.recordKey,
+          limits: offRoad.session.invalid, roadPeak, offRoadSpeed, skipped: skipped.lastValid
+        };
+      });
+    });
+    for (const run of runs) {
+      assert.equal(run.legal, true);
+      assert.equal(run.record, run.time);
+      assert.ok(run.splits.every(split => split > 0));
+      assert.ok(Math.abs(run.splits.reduce((a, b) => a + b) - run.time) < 0.005);
+      assert.ok(Number.isFinite(run.delta));
+      assert.equal(run.limits, true);
+      assert.ok(run.offRoadSpeed < run.roadPeak);
+      assert.equal(run.skipped, false);
+    }
+    assert.notEqual(runs[0].recordKey, runs[1].recordKey);
+    await page.reload();
+    assert.equal(await raceValue(page, 'best'), '—');
+    await page.getByRole('button', { name: 'Drive manually' }).click();
+    assert.match(await raceValue(page, 'personal'), /^0:\d{2}\.\d{3}$/);
+  });
+});
+
+test('mobile driving supports simultaneous touch controls and returns to a compact autopilot', async () => {
+  await withPage({ ...phone, reducedMotion: 'reduce' }, async page => {
+    await visit(page, '#hero');
+    assert.equal(await page.locator('.race-touch').isVisible(), false);
+    await page.getByRole('button', { name: 'Drive manually' }).tap();
+    assert.ok(await page.locator('.race-touch').isVisible());
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), phone.viewport.width);
+
+    const client = await page.context().newCDPSession(page);
+    const point = async (action, id) => {
+      const { x, y, width, height } = await page.locator(`[data-race-input=${action}]`).boundingBox();
+      return { id, x: x + width / 2, y: y + height / 2 };
+    };
+    const pedal = await point('throttle', 1);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pedal] });
+    await page.clock.runFor(900);
+    assert.ok(Number(await raceValue(page, 'speed')) > 20);
+    const straight = await racePose(page);
+    const steering = await point('right', 2);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pedal, steering] });
+    await page.clock.runFor(260);
+    assert.notEqual(await racePose(page), straight);
+    assert.match(await racePose(page), /rotate\([1-9]/);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    await page.getByRole('button', { name: 'Return to autopilot' }).tap();
+    assert.equal(await page.locator('.race-touch').isVisible(), false);
+    assert.ok(await raceControl(page, 'Resume').isVisible());
   });
 });
