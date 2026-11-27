@@ -18,6 +18,8 @@
   ];
 
   const el = document.getElementById('greeting-text');
+  if (!el) return;
+
   const TYPE_MS = 65;   // ms per character typed
   const DEL_MS = 35;   // ms per character deleted
   const PAUSE = 1800; // ms to hold the full phrase
@@ -141,6 +143,7 @@
    ============================================================ */
 (function () {
   const hero = document.getElementById('hero');
+  if (!hero) return;
 
   let rafId = null;
 
@@ -188,6 +191,7 @@
 
   // Active link highlight on scroll
   const sections = document.querySelectorAll('main section[id]');
+  if (!sections.length) return;
 
   function onScroll() {
     const scrollY = window.scrollY + 80;
