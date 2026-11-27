@@ -23,6 +23,7 @@
   const parts = [...document.querySelectorAll('[data-swarm-part], [data-swarm-label]')];
   const part = id => parts.find(element => element.dataset.swarmPart === id);
   const group = id => parts.filter(element => element.dataset.swarmPart === id);
+  const track = part('track');
   const job = (start, arrive, end, tool) => ({ start, arrive, end, ...tool });
   const scrollParts = [];
   const cardOwners = new Map();
@@ -87,6 +88,7 @@
     delete element.dataset.swarmVisible;
     element.style.removeProperty('--swarm-clip');
     element.style.removeProperty('--swarm-translate');
+    if (element === track) clearTrackDrawing(element);
   }
 
   function rect(element) {
@@ -371,6 +373,43 @@
     };
   }
 
+  function clearTrackDrawing(element) {
+    element.style.removeProperty('--swarm-track-dash');
+    element.style.removeProperty('--swarm-track-details');
+  }
+
+  function drawTrack(element) {
+    const path = element?.querySelector('#race-line[d]');
+    if (!path) return null;
+    const matrix = element.getScreenCTM();
+    const length = path.getTotalLength();
+    if (!matrix || !length) return null;
+
+    const tipAt = distance => path.getPointAtLength(distance).matrixTransform(matrix);
+    const start = tipAt(0);
+    const paintEnd = 0.9;
+    return {
+      from: start,
+      to: start,
+      tool: 'draw',
+      work(progress) {
+        if (progress === 1) {
+          clearTrackDrawing(element);
+          reveal(element);
+          return start;
+        }
+
+        // Paint the pavement first, then bring in the kerbs, runoff, and markings.
+        const distance = length * Math.min(progress / paintEnd, 1);
+        const details = clamp((progress - paintEnd) / (1 - paintEnd), 0, 1);
+        element.style.setProperty('--swarm-track-dash', `${distance} ${length}`);
+        element.style.setProperty('--swarm-track-details', details);
+        reveal(element);
+        return tipAt(distance);
+      }
+    };
+  }
+
   function navTextJobs(mobile, firstStart, step) {
     const elements = mobile ? [part('toggle')] : group('nav');
     return elements.filter(Boolean).map((element, index) => {
@@ -444,6 +483,16 @@
         jobs: [...buttons, job(4.82, 5.19, 5.89, car)]
       }
     ];
+
+    const pavement = drawTrack(track);
+    if (pavement) {
+      const draw = mobile ? job(2.49, 2.79, 4.29, pavement) : job(3.48, 3.75, 5.13, pavement);
+      lanes.push({
+        name: 'Track', color: '#72d9c2', bend: -0.85,
+        entry: point(width + 34, draw.from.y + 55), exit: point(width + 40, draw.to.y - 40),
+        leave: draw.end, gone: draw.end + 0.44, jobs: [draw]
+      });
+    }
 
     return lanes.map(worker => ({ ...worker, index: 0 }));
   }
@@ -770,8 +819,6 @@
           }
           if (sectionLeft || (leftViewport && wave.jobs.every(job => job.cancelled || !remaining.has(job.element)))) endWave();
         }
-        if (wave) return;
-
         const entries = [];
         const groups = new Set();
         const shells = new Set();
@@ -782,6 +829,8 @@
             complete(element);
             continue;
           }
+          // Release passed content even if another part of the active wave is still visible.
+          if (wave) continue;
           const owner = cardOwners.get(element);
           const key = owner || element;
           const hasShell = !owner || !remaining.has(owner) || shells.has(owner);
@@ -793,6 +842,7 @@
           }
         }
 
+        if (wave) return;
         if (!entries.length) {
           if (!opening) {
             canvas.remove();

@@ -36,6 +36,15 @@
         <li data-swarm-part="nav"><a href="certifications.html">Certifications</a></li>
         <li data-swarm-part="nav"><a href="#contact">Contact</a></li>
       </ul>
+      <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" hidden>
+        <svg class="theme-icon-sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" />
+        </svg>
+        <svg class="theme-icon-moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+          <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z" />
+        </svg>
+      </button>
     </nav>
   </header>
 
@@ -83,7 +92,7 @@
         <div class="race-stage">
           <div class="race-track-area">
             <div class="race-scene" aria-hidden="true" role="group" aria-label="Driving circuit" aria-describedby="race-key-hint">
-              <svg class="race-circuit" aria-hidden="true" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg">
+              <svg class="race-circuit" data-swarm-part="track" aria-hidden="true" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <path id="race-line" />
                   <pattern id="race-asphalt" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -94,11 +103,13 @@
                 <use href="#race-line" class="race-track-edge" />
                 <use href="#race-line" class="race-track-surface" />
                 <use href="#race-line" class="race-track-texture" />
-                <use href="#race-line" class="race-track-line" />
-                <path class="race-kerbs" />
-                <path class="race-kerbs race-kerbs-red" />
-                <path class="race-drs-zone" />
-                <g class="race-markers"></g>
+                <g class="race-track-markings">
+                  <use href="#race-line" class="race-track-line" />
+                  <path class="race-kerbs" />
+                  <path class="race-kerbs race-kerbs-red" />
+                  <path class="race-drs-zone" />
+                  <g class="race-markers"></g>
+                </g>
               </svg>
               <svg class="race-trail" aria-hidden="true" viewBox="0 0 560 338" xmlns="http://www.w3.org/2000/svg"></svg>
 
@@ -358,65 +369,112 @@
     <section id="projects">
       <div class="container">
         <h2 class="section-title" data-swarm-scroll="title">Projects</h2>
-        <div class="projects-grid">
+        <div class="project-list">
 
-          <article class="project-card" data-swarm-scroll="card" data-href="https://f1-hub-test.vercel.app/">
-            <div class="project-thumbnail" aria-hidden="true">
-              <span class="project-number">01</span>
-            </div>
+          <article class="project-card project-card--stayguide" data-swarm-scroll="card" aria-labelledby="stayguide-title">
+            <figure class="project-preview">
+              <div class="project-screens">
+                <img class="project-desktop" src="assets/stayguide-dashboard.webp" width="1740" height="990"
+                  alt="StayGuide host dashboard showing sample properties, folders, and guest link and QR code controls"
+                  loading="lazy" decoding="async" />
+                <img class="project-mobile" src="assets/stayguide-guest.webp" width="780" height="1320"
+                  alt="StayGuide’s public mobile guidebook for The Juniper House" loading="lazy" decoding="async" />
+              </div>
+            </figure>
             <div class="project-info">
-              <h3>F1Hub</h3>
-              <p>Full-stack Formula 1 analytics platform with live race tracking, animated race replays, championship
-                standings, driver profiles, and an RSS news feed — powered by a FastAPI + FastF1 backend.</p>
-              <ul class="project-tags">
-                <li>Next.js</li>
+              <p class="project-category">Full-Stack SaaS | Hospitality Technology</p>
+              <h3 id="stayguide-title">StayGuide</h3>
+              <p class="project-tagline">Modern digital guidebooks for short-term rentals.</p>
+              <p>I built StayGuide to replace physical welcome books and simplify short-term rental operations. It
+                grew into a subscription platform for hosts and property managers.</p>
+              <ul class="project-features" data-swarm-scroll="copy">
+                <li>Manage and duplicate properties, group them in folders, customize themes and branding, and reorder
+                  content by dragging.</li>
+                <li>Share mobile-friendly guides by link or downloadable QR code, with Wi-Fi, check-in, checkout,
+                  house rules and property-level visibility controls.</li>
+                <li>Add local recommendations with Google Maps links, address autocomplete, geocoding and driving
+                  distances.</li>
+                <li>Sign in with email or Google OAuth. Paddle handles property-based billing, with verified
+                  webhooks keeping subscriptions in sync.</li>
+                <li>Server-rendered marketing pages use structured data and a sitemap for search discovery.</li>
+              </ul>
+              <ul class="project-tags" aria-label="Technologies">
+                <li>React 19</li>
                 <li>TypeScript</li>
-                <li>FastAPI</li>
-                <li>Python</li>
-                <li>Tailwind CSS</li>
+                <li>TanStack Start</li>
+                <li>Supabase</li>
               </ul>
               <div class="project-links">
-                <a href="https://f1-hub-test.vercel.app/" target="_blank" rel="noopener noreferrer"
-                  aria-label="Live demo" class="project-link-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
-                  </svg>
-                  Live Demo
-                </a>
+                <a class="btn btn-primary" href="https://thestay.guide/" target="_blank"
+                  rel="noopener noreferrer">Visit Website</a>
+                <a class="btn btn-secondary" href="https://thestay.guide/g/demo" target="_blank"
+                  rel="noopener noreferrer">View Live Demo</a>
               </div>
             </div>
           </article>
 
-          <article class="project-card" data-swarm-scroll="card" data-href="https://abdulirfan.com/watch-hub/">
-            <div class="project-thumbnail" aria-hidden="true">
-              <span class="project-number">02</span>
-            </div>
+          <article class="project-card project-card--f1hub" data-swarm-scroll="card"
+            aria-labelledby="f1hub-title" data-href="https://f1-hub-test.vercel.app/">
+            <figure class="project-preview">
+              <div class="project-screens">
+                <img class="project-desktop" src="assets/f1hub-desktop.webp" width="1740" height="990"
+                  alt="F1Hub’s Formula 1 driver championship standings on desktop" loading="lazy" decoding="async" />
+                <img class="project-mobile" src="assets/f1hub-mobile.webp" width="780" height="1320"
+                  alt="F1Hub’s race calendar on mobile" loading="lazy" decoding="async" />
+              </div>
+            </figure>
             <div class="project-info">
-              <h3>WatchHub</h3>
-              <p>Reference-first watch research platform for searching and browsing detailed technical specs, historical pricing, and marketplace links across major watch brands — powered by fuzzy full-text search.</p>
-              <ul class="project-tags">
+              <p class="project-category">Full-Stack App | Motorsports Analytics</p>
+              <h3 id="f1hub-title">F1Hub</h3>
+              <p class="project-tagline">Live Formula 1 data and interactive race replays.</p>
+              <p>Explore Formula 1 across seasons, with live timing and replay telemetry backed by FastAPI and FastF1.</p>
+              <ul class="project-features" data-swarm-scroll="copy">
+                <li>Track live sessions and revisit races with animated replays.</li>
+                <li>Browse race schedules, championship standings, and driver profiles.</li>
+                <li>Read the latest paddock headlines in the RSS news feed.</li>
+              </ul>
+              <ul class="project-tags" aria-label="Technologies">
+                <li>Next.js</li>
+                <li>TypeScript</li>
+                <li>FastAPI</li>
+                <li>FastF1</li>
+              </ul>
+              <div class="project-links">
+                <a class="btn btn-primary" href="https://f1-hub-test.vercel.app/" target="_blank"
+                  rel="noopener noreferrer" aria-label="View Live Demo for F1Hub">View Live Demo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card project-card--watchhub" data-swarm-scroll="card"
+            aria-labelledby="watchhub-title" data-href="https://abdulirfan.com/watch-hub/">
+            <figure class="project-preview">
+              <div class="project-screens">
+                <img class="project-desktop" src="assets/watchhub-desktop.webp" width="1740" height="990"
+                  alt="WatchHub’s Rolex Submariner reference page on desktop" loading="lazy" decoding="async" />
+                <img class="project-mobile" src="assets/watchhub-mobile.webp" width="780" height="1320"
+                  alt="WatchHub’s search results for Submariner on mobile" loading="lazy" decoding="async" />
+              </div>
+            </figure>
+            <div class="project-info">
+              <p class="project-category">Web App | Watch Research</p>
+              <h3 id="watchhub-title">WatchHub</h3>
+              <p class="project-tagline">Research watches by their exact reference.</p>
+              <p>Look up watches across major brands and see the details that distinguish one reference from another.</p>
+              <ul class="project-features" data-swarm-scroll="copy">
+                <li>Search by brand, model, or reference number with fuzzy search.</li>
+                <li>Review technical specifications and historical pricing.</li>
+                <li>Follow marketplace links for the reference you’re researching.</li>
+              </ul>
+              <ul class="project-tags" aria-label="Technologies">
                 <li>React</li>
                 <li>TypeScript</li>
                 <li>Vite</li>
-                <li>Tailwind CSS</li>
                 <li>Fuse.js</li>
               </ul>
               <div class="project-links">
-                <a href="https://abdulirfan.com/watch-hub/" target="_blank" rel="noopener noreferrer"
-                  aria-label="Live demo" class="project-link-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
-                  </svg>
-                  Live Demo
-                </a>
+                <a class="btn btn-primary" href="https://abdulirfan.com/watch-hub/" target="_blank"
+                  rel="noopener noreferrer" aria-label="View Live Demo for WatchHub">View Live Demo</a>
               </div>
             </div>
           </article>

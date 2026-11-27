@@ -44,6 +44,13 @@
 .race-track-texture,
 .race-track-line { stroke-linejoin: round; }
 
+.race-track-edge,
+.race-track-surface,
+.race-track-texture { stroke-dasharray: var(--swarm-track-dash, none); }
+
+.race-runoff,
+.race-track-markings { opacity: var(--swarm-track-details, 1); }
+
 .race-runoff { stroke: #263d40; stroke-width: 10; stroke-linecap: round; }
 .race-track-edge { stroke: #40525a; stroke-width: calc(var(--race-track-width) + 1.5); }
 .race-track-surface { stroke: #1b252d; stroke-width: var(--race-track-width); }
@@ -86,12 +93,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.race-circuit,
 .race-trail,
 .race-telemetry { transition: opacity 200ms ease-out; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-swarm="pending"], [data-swarm="building"]) :is(.race-circuit, .race-trail, .race-telemetry) {
+  html:is([data-swarm="pending"], [data-swarm="building"]) :is(.race-trail, .race-telemetry) {
     opacity: 0;
     visibility: hidden;
     transition: none;
@@ -302,7 +308,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .race-circuit,
   .race-telemetry { transition: none; }
   .race-trail { display: none; }
 }
@@ -455,4 +460,44 @@
   .race-mode { padding-inline: 0.4rem; }
   .race-manual-panel { padding-inline: 0.65rem; }
   .race-trial { column-gap: 0.25rem; }
+}
+
+:root[data-theme="light"] #hero .hero-layout {
+  --race-accent: #14685d;
+  --race-brake: #a04635;
+  --race-ink: #415e64;
+  --race-border: #c7d8d7;
+  --race-warning: #875919;
+}
+
+:root[data-theme="light"] .race-telemetry {
+  border-color: var(--race-border);
+  background: linear-gradient(145deg, #fff, #eff6f5 58%);
+  box-shadow: 0 12px 32px rgb(25 59 53 / 10%);
+}
+
+:root[data-theme="light"] :is(.race-panel-head, .race-timing, .race-manual-panel, .race-manual-actions),
+:root[data-theme="light"] .race-mode::before {
+  border-color: var(--race-border);
+}
+
+:root[data-theme="light"] .race-panel-head h2 { color: var(--text-primary); }
+:root[data-theme="light"] .race-markers text { fill: var(--race-ink); }
+:root[data-theme="light"] .race-markers .race-drs-label { fill: var(--race-accent); }
+:root[data-theme="light"] .race-runoff { stroke: #b7ccca; }
+:root[data-theme="light"] .race-meter,
+:root[data-theme="light"] .race-shift-lights i:not([data-lit]) { background: var(--race-border); }
+:root[data-theme="light"] .race-graph-grid { stroke: var(--race-border); }
+:root[data-theme="light"] :is(.race-drs [data-available], .race-status[data-warning], .race-trial [data-slower]) {
+  color: var(--race-warning);
+}
+
+:root[data-theme="light"] .race-touch button {
+  border-color: var(--race-border);
+  background: var(--bg-card);
+}
+
+:root[data-theme="light"] .race-touch button[data-held] {
+  border-color: var(--race-accent);
+  background: #deeeea;
 }

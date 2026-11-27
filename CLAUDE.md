@@ -40,5 +40,5 @@ Adjust the relative paths for nested pages and put the page content in a semanti
 ## Content Rules
 
 - Keep the email address and LinkedIn link consistent between the hero dropdown, contact section, and résumé.
-- Project cards are static HTML in `index.html` — numbered 01, 02, 03. Add new projects by duplicating an `<article class="project-card">` block.
+- Project cards are static HTML in `index.html`. Duplicate a `.project-card` article and supply desktop and mobile screenshots in `assets/` to add a project.
 - Initialize page interactions through `whenReady` in `script.js`.

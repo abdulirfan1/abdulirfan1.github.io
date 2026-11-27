@@ -7,6 +7,54 @@
     else init();
   }
 
+  const themeKey = 'portfolio-theme';
+
+  function restoreTheme() {
+    try {
+      root.dataset.theme = localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark';
+    } catch {
+      // The theme can still change for this page when storage is unavailable.
+    }
+  }
+
+  restoreTheme();
+
+  whenReady(function () {
+    const toggle = document.querySelector('.theme-toggle');
+    if (!toggle) return;
+
+    function syncToggle() {
+      const light = root.dataset.theme === 'light';
+      toggle.setAttribute('aria-pressed', String(light));
+      toggle.title = light ? 'Switch to dark mode' : 'Switch to light mode';
+    }
+
+    toggle.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      syncToggle();
+      try {
+        localStorage.setItem(themeKey, root.dataset.theme);
+      } catch {
+        // Keep the current page's theme if saving fails.
+      }
+    });
+
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      restoreTheme();
+      syncToggle();
+    });
+
+    window.addEventListener('storage', event => {
+      if (event.key !== themeKey && event.key !== null) return;
+      restoreTheme();
+      syncToggle();
+    });
+
+    syncToggle();
+    toggle.hidden = false;
+  });
+
   function reserveFirstPaint() {
     const path = location.pathname.replace(/\/index\.html$/, '/');
     const key = 'portfolio-swarm-v3:' + path;

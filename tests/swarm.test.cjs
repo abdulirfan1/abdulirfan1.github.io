@@ -11,6 +11,13 @@ const assets = new Map([
   ['/index.html', ['index.html', 'text/html']],
   ['/experience.html', ['experience.html', 'text/html']],
   ['/certifications.html', ['certifications.html', 'text/html']],
+  ['/assets/stayguide-dashboard.webp', ['assets/stayguide-dashboard.webp', 'image/webp']],
+  ['/assets/stayguide-guest.webp', ['assets/stayguide-guest.webp', 'image/webp']],
+  ['/assets/f1hub-desktop.webp', ['assets/f1hub-desktop.webp', 'image/webp']],
+  ['/assets/f1hub-mobile.webp', ['assets/f1hub-mobile.webp', 'image/webp']],
+  ['/assets/watchhub-desktop.webp', ['assets/watchhub-desktop.webp', 'image/webp']],
+  ['/assets/watchhub-mobile.webp', ['assets/watchhub-mobile.webp', 'image/webp']],
+  ['/favicon.ico', ['favicon.ico', 'image/x-icon']],
   ['/styles.css', ['styles.css', 'text/css']],
   ['/swarm.css', ['swarm.css', 'text/css']],
   ['/race.css', ['race.css', 'text/css']],
@@ -88,6 +95,8 @@ const skip = page => page.getByRole('button', { name: 'Skip intro' });
 const replay = page => page.getByRole('button', { name: 'Replay intro' });
 const name = page => page.locator('.hero-name');
 const car = page => page.locator('#f1-topdown');
+const track = page => page.locator('.race-circuit');
+const trackDash = page => track(page).locator('.race-track-surface').evaluate(node => getComputedStyle(node).strokeDasharray);
 const opacity = (element) => element.evaluate(node => getComputedStyle(node).opacity);
 
 async function visit(page, path = '') {
@@ -106,12 +115,16 @@ async function assertFinished(page) {
 
 test('autoplay constructs the actual navbar and hero, then hands off without a layout shift', async () => {
   await withPage(desktop, async page => {
-    await visit(page);
+    const start = Date.now();
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(start + 1000);
+    await page.goto(home);
     assert.equal(await state(page), 'building');
     assert.ok(await skip(page).isVisible());
     const initial = await name(page).boundingBox();
     assert.equal(await opacity(name(page)), '0');
     assert.equal(await opacity(car(page)), '0');
+    assert.equal(await opacity(track(page)), '0');
 
     await page.clock.runFor(2100);
     assert.equal(await opacity(page.locator('header')), '1');
@@ -120,7 +133,18 @@ test('autoplay constructs the actual navbar and hero, then hands off without a l
     assert.equal(await opacity(car(page)), '0');
     assert.match(await page.locator('#greeting-text').textContent(), /^Hi, I'm$/);
 
-    await page.clock.runFor(4050);
+    await page.clock.runFor(2250);
+    assert.equal(await opacity(track(page)), '1');
+    assert.equal(await opacity(car(page)), '0');
+    const firstDash = await trackDash(page);
+    assert.match(firstDash, /^\d+(\.\d+)?px,/);
+    await page.clock.runFor(500);
+    assert.ok(parseFloat(await trackDash(page)) > parseFloat(firstDash));
+    assert.equal(await opacity(car(page)), '0');
+
+    await page.clock.runFor(1300);
+    assert.equal(await trackDash(page), 'none');
+    assert.equal(await opacity(track(page).locator('.race-track-markings')), '1');
     assert.equal(await page.locator('.hero-cta [data-swarm-part="button"][data-swarm-visible]').count(), 4);
     assert.equal(await page.locator('.hero-cta [data-swarm-label][data-swarm-visible]').count(), 4);
     assert.ok(Number(await opacity(car(page))) > 0);
@@ -130,6 +154,7 @@ test('autoplay constructs the actual navbar and hero, then hands off without a l
     assert.equal(await page.locator('.swarm-canvas, [data-swarm-part][data-swarm-visible]').count(), 0);
     assert.deepEqual(await name(page).boundingBox(), initial);
     assert.notEqual(await car(page).evaluate(node => node.style.transform), parked);
+    await page.clock.resume();
     await page.mouse.move(1000, 350);
     await page.waitForFunction(() => document.querySelector('#hero').style.getPropertyValue('--glow-x') !== '');
 
@@ -160,8 +185,12 @@ test('keyboard skip and repeatable manual replay restore focus and normal naviga
 
     await replay(page).click();
     assert.equal(await page.locator('.swarm-canvas').count(), 1);
+    await page.clock.runFor(4350);
+    assert.notEqual(await trackDash(page), 'none');
     await skip(page).click();
     await assertFinished(page);
+    assert.equal(await trackDash(page), 'none');
+    assert.equal(await opacity(track(page)), '1');
     await page.locator('.hero-cta a[href="experience.html"]').click();
     await page.waitForURL('**/experience.html');
     await replay(page).waitFor({ state: 'visible' });
@@ -182,8 +211,14 @@ test('mobile places the actual hamburger and four buttons, and ordinary links st
     await page.clock.runFor(1600);
     assert.equal(await opacity(page.locator('.nav-toggle')), '1');
     assert.equal(await page.locator('.nav-links').evaluate(node => getComputedStyle(node).visibility), 'hidden');
-    await page.clock.runFor(4050);
+    await page.clock.runFor(1750);
+    assert.equal(await track(page).getAttribute('viewBox'), '0 0 380 194');
+    assert.equal(await opacity(track(page)), '1');
+    assert.match(await trackDash(page), /^\d+(\.\d+)?px,/);
+    assert.equal(await opacity(car(page)), '0');
+    await page.clock.runFor(2300);
     assert.equal(await state(page), 'scroll');
+    assert.equal(await trackDash(page), 'none');
 
     const menu = page.getByRole('button', { name: 'Toggle navigation' });
     await menu.click();
@@ -246,6 +281,7 @@ test('only viewport content is built and scroll waves sleep between sections', a
 
     await jumpTo(page, '#projects h2');
     await page.clock.runFor(1400);
+    assert.equal(await firstProject.locator('h3').textContent(), 'StayGuide');
     assert.equal(await opacity(firstProject), '1');
     assert.equal(await opacity(aboutTitle), '1');
     assert.equal(await opacity(page.locator('#contact h2')), '0');
@@ -264,12 +300,33 @@ test('a fast jump clears passed content and completes the last visible wave', as
     await page.clock.runFor(330);
     assert.equal(await page.locator('.swarm-canvas').count(), 1);
     await jumpTo(page, '#contact h2');
-    assert.equal(await opacity(page.locator('.project-card').first()), '1');
+    const projectParts = page.locator('.project-card, .project-card [data-swarm-scroll]');
+    for (const part of await projectParts.all()) {
+      assert.equal(await opacity(part), '1');
+      assert.equal(await part.evaluate(node => node.style.getPropertyValue('--swarm-clip')), '');
+    }
     await page.clock.runFor(1500);
     await assertFinished(page);
     assert.equal(await opacity(page.locator('#contact .contact-item').first()), '1');
     await jumpTo(page, '#about h2');
     assert.equal(await page.locator('.swarm-canvas').count(), 0);
+  });
+});
+
+test('a phone clears passed project details while its card is still being built', async () => {
+  await withPage(phone, async page => {
+    await visit(page);
+    await page.clock.runFor(10000);
+    const tags = page.locator('.project-card--stayguide .project-tags');
+    await jumpTo(page, '#projects h2', 185);
+    assert.equal(await page.locator('.swarm-canvas').count(), 1);
+    assert.equal(await opacity(tags), '0');
+
+    await jumpTo(page, '.project-card--stayguide .project-links', 50);
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await page.locator('.swarm-canvas').count(), 1);
+    assert.equal(await opacity(tags), '1');
+    assert.equal(await tags.evaluate(node => node.style.getPropertyValue('--swarm-clip')), '');
   });
 });
 
@@ -638,7 +695,8 @@ test('the car and telemetry advance together, including DRS, trail, sectors and 
     assert.equal(await raceValue(page, 'lap'), '02');
     assert.match(await raceValue(page, 'best'), /^0:[2-3]\d\.\d{3}$/);
     assert.match(await raceValue(page, 'time'), /^0:0[01]\.\d{3}$/);
-    assert.equal(await page.getByRole('link', { name: 'F1Hub' }).getAttribute('href'), 'https://f1-hub-test.vercel.app/');
+    const raceLink = page.locator('.race-telemetry').getByRole('link', { name: 'F1Hub' });
+    assert.equal(await raceLink.getAttribute('href'), 'https://f1-hub-test.vercel.app/');
   });
 });
 
