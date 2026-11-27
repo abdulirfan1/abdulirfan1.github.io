@@ -384,6 +384,8 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  font-family: inherit;
+  line-height: inherit;
 }
 
 .dropdown-caret {
@@ -826,7 +828,7 @@ footer {
   }
 
   /* Hero */
-  .hero-cta { flex-direction: column; align-items: flex-start; }
+  .hero-cta { gap: 0.75rem; }
 
   /* Skills */
   .skills-grid { grid-template-columns: 1fr 1fr; }
@@ -839,4 +841,8 @@ footer {
   .skills-grid { grid-template-columns: 1fr; }
 
   .about-details { flex-direction: column; gap: 0.5rem; }
+}
+
+@media (max-width: 360px) {
+  .hero-cta { flex-direction: column; align-items: flex-start; }
 }
