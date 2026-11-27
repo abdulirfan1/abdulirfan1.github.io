@@ -537,7 +537,7 @@ test('both circuits brake before bends, steer, shift, gate DRS and time continuo
           let maxSteering = 0;
           let fastest = 0;
           let slowestCorner = Infinity;
-          while (drive.elapsed < 42) {
+          while (drive.lap < 3 && drive.elapsed < 75) {
             const before = circuit.position(drive.distance);
             const lap = drive.lap;
             advanceDrive(drive, circuit, 1 / hz);
@@ -546,8 +546,9 @@ test('both circuits brake before bends, steer, shift, gate DRS and time continuo
             sectors.add(circuit.sector(drive.distance));
             opensDRS ||= drive.drs;
             drsOutsideZone ||= drive.drs && !circuit.canOpenDRS(drive.distance);
-            brakesOnApproach ||= drive.lap === 1 && drive.distance > layout.drs[1] &&
-              drive.distance < layout.drs[1] + 40 && Math.abs(after.curvature) < 0.001 && drive.brake > 0.12;
+            const ahead = circuit.position(drive.distance + 32);
+            brakesOnApproach ||= Math.abs(after.curvature) < 0.01 &&
+              Math.abs(ahead.curvature) > 0.02 && drive.brake > 0.12;
             maxHeadingChange = Math.max(maxHeadingChange, Math.abs((after.angle - before.angle + 540) % 360 - 180));
             maxSteering = Math.max(maxSteering, Math.abs(drive.steering));
             fastest = Math.max(fastest, drive.speed);
@@ -595,9 +596,9 @@ test('the car and telemetry advance together, including DRS, trail, sectors and 
     assert.notEqual(await page.locator('.race-steering').first().getAttribute('transform'), 'rotate(0.0)');
     await page.clock.runFor(4000);
     assert.equal(await raceValue(page, 'sector'), '2');
-    await page.clock.runFor(12000);
+    for (let i = 0; i < 26 && await raceValue(page, 'lap') === '01'; i++) await page.clock.runFor(1000);
     assert.equal(await raceValue(page, 'lap'), '02');
-    assert.match(await raceValue(page, 'best'), /^0:2\d\.\d{3}$/);
+    assert.match(await raceValue(page, 'best'), /^0:[2-3]\d\.\d{3}$/);
     assert.match(await raceValue(page, 'time'), /^0:0[01]\.\d{3}$/);
     assert.equal(await page.getByRole('link', { name: 'F1Hub' }).getAttribute('href'), 'https://f1-hub-test.vercel.app/');
   });

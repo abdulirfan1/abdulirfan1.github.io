@@ -73,16 +73,22 @@
     circuitArt.setAttribute('viewBox', viewBox);
     trail.setAttribute('viewBox', viewBox);
     const [start, end] = layout.drs;
-    circuitArt.querySelector('.race-drs-zone').setAttribute('d', trace(start, end, -12));
-    circuitArt.querySelector('.race-kerbs').setAttribute('d', layout.kerbs.map(([from, to, offset]) =>
-      trace(from * circuit.length, to * circuit.length, offset)).join(' '));
+    const edge = layout.halfWidth;
+    circuitArt.style.setProperty('--race-track-width', edge * 2);
+    circuitArt.querySelector('.race-drs-zone').setAttribute('d', trace(start, end, -edge - 6));
+    const kerbs = layout.kerbs.map(([from, to, side]) =>
+      trace(from * circuit.length, to * circuit.length, side * (edge - 0.5))).join(' ');
+    for (const path of circuitArt.querySelectorAll('.race-kerbs')) path.setAttribute('d', kerbs);
+    circuitArt.querySelector('.race-runoff').setAttribute('d', layout.runoff.map(([from, to, side]) =>
+      trace(from * circuit.length, to * circuit.length, side * (edge + 3))).join(' '));
 
     const markers = circuitArt.querySelector('.race-markers');
     markers.replaceChildren();
-    const [x, y] = offsetPoint(0, 0);
-    const finish = createSVG('g', { class: 'race-finish-mark', transform: `translate(${x} ${y})` });
-    for (let row = 0; row < 6; row++) {
-      finish.append(createSVG('rect', { x: row % 2 ? -2.5 : 0, y: -7.5 + row * 2.5, width: 2.5, height: 2.5 }));
+    const { x, y, angle } = circuit.position(0);
+    const finish = createSVG('g', { class: 'race-finish-mark', transform: `translate(${x} ${y}) rotate(${angle})` });
+    const rowHeight = edge / 6;
+    for (let row = 0; row < 12; row++) {
+      finish.append(createSVG('rect', { x: row % 2 ? -rowHeight : 0, y: -edge + row * rowHeight, width: rowHeight, height: rowHeight }));
     }
     markers.append(finish);
 
@@ -96,13 +102,13 @@
     sectorBounds.forEach((fraction, i) => {
       const distance = fraction * circuit.length;
       if (i) {
-        const [x1, y1] = offsetPoint(distance, -7);
-        const [x2, y2] = offsetPoint(distance, 7);
+        const [x1, y1] = offsetPoint(distance, -edge + 2);
+        const [x2, y2] = offsetPoint(distance, edge - 2);
         markers.append(createSVG('line', { x1, y1, x2, y2, class: 'race-sector-mark' }));
       }
-      label(`S${i + 1}`, distance, 22, 'race-sector-label');
+      label(`S${i + 1}`, distance, edge + 10, 'race-sector-label');
     });
-    label('DRS ZONE', (start + end) / 2, -25, 'race-drs-label');
+    label('DRS ZONE', (start + end) / 2, -edge - 16, 'race-drs-label');
   }
 
   function resize() {

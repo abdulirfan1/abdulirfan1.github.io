@@ -2,7 +2,7 @@
    The browser controller owns rendering, scheduling, and responsive layout. */
 const portfolioRace = (() => {
   const settings = {
-    lapDistance: 760,           // meters, shared by both layouts
+    lapDistance: 940,           // meters, shared by both layouts
     topSpeed: 320 / 3.6,       // m/s, with DRS open
     driveAcceleration: 17,     // m/s², before speed-dependent drag
     braking: 25,              // m/s², maximum brake force
@@ -12,25 +12,32 @@ const portfolioRace = (() => {
     showTelemetry: true
   };
 
-  // The starting point and the end of each DRS zone are on the main straight.
-  // DRS bounds and kerb offsets use SVG design units. Sector bounds are lap fractions.
+  // Distances are in SVG units. Kerbs use lap fractions and a side of the racing line.
   const layouts = {
     full: {
-      width: 560, height: 338,
-      path: 'M154 59 H387 C430 59 454 69 473 94 C495 123 503 149 490 171 ' +
-        'C477 193 449 194 435 211 C423 226 428 250 415 270 C402 290 382 300 350 300 ' +
-        'H164 C139 300 115 289 107 270 C99 251 109 236 128 223 C150 208 152 190 136 179 ' +
-        'C123 170 101 176 81 170 C52 161 42 131 53 100 C63 73 92 59 125 59 H154 Z',
-      drs: [23, 193],
-      kerbs: [[0.245, 0.305, 11], [0.615, 0.676, 11], [0.79, 0.855, -11]]
+      id: 'full', width: 560, height: 338, halfWidth: 22,
+      path: 'M152 56 H380 C442 56 500 78 514 124 C528 170 503 209 463 211 ' +
+        'C432 213 420 230 425 253 C430 276 415 299 384 300 C350 301 331 276 317 260 ' +
+        'C301 242 281 241 264 257 C249 271 245 292 221 295 C197 298 189 271 168 267 ' +
+        'C148 263 127 290 103 287 C78 284 60 267 62 242 C64 216 93 203 109 188 ' +
+        'C124 174 122 155 109 146 C93 135 69 145 56 131 C42 116 48 91 68 74 ' +
+        'C85 60 108 56 133 56 H152 Z',
+      drs: [23, 195],
+      kerbs: [[0.249, 0.301, 1], [0.327, 0.357, -1], [0.386, 0.428, 1],
+        [0.466, 0.501, -1], [0.52, 0.549, 1], [0.575, 0.605, -1],
+        [0.655, 0.697, 1], [0.763, 0.795, -1], [0.831, 0.863, 1], [0.89, 0.933, 1]],
+      runoff: [[0.255, 0.3, -1], [0.379, 0.426, -1], [0.655, 0.703, -1], [0.889, 0.939, -1]]
     },
     compact: {
-      width: 380, height: 194,
-      path: 'M103 42 H283 C324 42 347 62 342 91 C337 120 312 119 297 134 ' +
-        'C285 146 286 164 253 164 H98 C69 164 64 143 73 129 C84 112 67 105 49 103 ' +
-        'C27 100 25 75 42 58 C55 45 72 42 103 42 Z',
-      drs: [19, 145],
-      kerbs: []
+      id: 'compact', width: 380, height: 194, halfWidth: 17,
+      path: 'M103 42 H266 C306 42 338 56 346 82 C354 108 331 123 307 122 ' +
+        'C287 121 281 149 257 154 C237 158 221 129 201 132 C180 135 174 156 149 156 ' +
+        'H99 C72 156 61 139 73 120 C85 101 70 94 53 96 C30 99 28 78 40 61 ' +
+        'C51 45 78 42 103 42 Z',
+      drs: [18, 144],
+      kerbs: [[0.255, 0.315, 1], [0.386, 0.425, -1], [0.459, 0.5, 1],
+        [0.54, 0.58, -1], [0.699, 0.753, 1], [0.863, 0.911, 1]],
+      runoff: [[0.257, 0.309, -1], [0.697, 0.748, -1], [0.856, 0.914, -1]]
     }
   };
 

@@ -20,7 +20,7 @@
 .race-stage[data-ready] { visibility: visible; }
 
 .race-scene {
-  --race-car-width: clamp(3.45rem, 5.55vw, 5rem);
+  --race-car-width: 10.8%;
   position: relative;
   isolation: isolate;
   contain: layout paint;
@@ -41,15 +41,19 @@
 
 .race-track-edge,
 .race-track-surface,
+.race-track-texture,
 .race-track-line { stroke-linejoin: round; }
 
-.race-track-edge { stroke: #2c4147; stroke-width: 17; }
-.race-track-surface { stroke: #141e25; stroke-width: 15; }
-.race-track-line { stroke: #415961; stroke-width: 1; stroke-dasharray: 2 5; }
-.race-kerbs { stroke: #466465; stroke-width: 2; stroke-dasharray: 3 3; }
-.race-drs-zone { stroke: #64cfbb; stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.65; }
-.race-sector-mark { stroke: #658285; stroke-width: 1.2; }
-.race-finish-mark { fill: #a3bbc0; }
+.race-runoff { stroke: #263d40; stroke-width: 10; stroke-linecap: round; }
+.race-track-edge { stroke: #40525a; stroke-width: calc(var(--race-track-width) + 1.5); }
+.race-track-surface { stroke: #1b252d; stroke-width: var(--race-track-width); }
+.race-track-texture { stroke: url("#race-asphalt"); stroke-width: var(--race-track-width); }
+.race-track-line { stroke: #526168; stroke-width: .7; stroke-dasharray: 1.5 5; opacity: .56; }
+.race-kerbs { stroke: #b8b6aa; stroke-width: 3; }
+.race-kerbs-red { stroke: #b35758; stroke-dasharray: 3.6 3.6; }
+.race-drs-zone { stroke: #64cfbb; stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.75; }
+.race-sector-mark { stroke: #789295; stroke-width: 1.15; stroke-dasharray: 2.5 2; }
+.race-finish-mark { fill: #c5d2ce; }
 .race-markers text {
   fill: #819ca4;
   font: 600 10px var(--font-mono);
@@ -276,14 +280,13 @@
   .hero-copy .hero-cta .btn { min-height: 44px; }
   .race-stage { display: block; max-width: 460px; }
   .race-scene {
-    --race-car-width: clamp(2.85rem, 13vw, 3.5rem);
+    --race-car-width: 10.8%;
     aspect-ratio: 380 / 194;
   }
   .race-readouts { padding-block: 0.55rem; }
   .race-timing { padding-block: 0.45rem 0.5rem; }
-  .race-track-edge { stroke-width: 13; }
-  .race-track-surface { stroke-width: 11; }
-  .race-kerbs { display: none; }
+  .race-runoff { stroke-width: 7; }
+  .race-kerbs { stroke-width: 2.25; }
   .race-scene #f1-topdown { filter: none; }
 }
 
