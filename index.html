@@ -8,26 +8,27 @@
     content="Abdulrehman Irfan — CS graduate of UNC Charlotte, software developer and IT professional." />
   <title>Abdulrehman Irfan</title>
   <link rel="stylesheet" href="styles.css" />
+  <script src="script.js"></script>
 </head>
 
 <body>
 
   <!-- Navigation -->
-  <header>
+  <header data-swarm-part="header">
     <nav id="navbar">
-      <a href="#hero" class="nav-logo">Abdul Irfan</a>
-      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+      <a href="#hero" class="nav-logo" data-swarm-part="logo">Abdul Irfan</a>
+      <button class="nav-toggle" data-swarm-part="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
         <span></span>
         <span></span>
         <span></span>
       </button>
       <ul id="nav-links" class="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="experience.html">Work Experience</a></li>
-        <li><a href="certifications.html">Certifications</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li data-swarm-part="nav"><a href="#about">About</a></li>
+        <li data-swarm-part="nav"><a href="#skills">Skills</a></li>
+        <li data-swarm-part="nav"><a href="#projects">Projects</a></li>
+        <li data-swarm-part="nav"><a href="experience.html">Work Experience</a></li>
+        <li data-swarm-part="nav"><a href="certifications.html">Certifications</a></li>
+        <li data-swarm-part="nav"><a href="#contact">Contact</a></li>
       </ul>
     </nav>
   </header>
@@ -39,7 +40,7 @@
 
       <!-- F1 Car (top-down outline, roams the hero section) -->
       <div class="hero-car-track" aria-hidden="true">
-        <svg id="f1-topdown" viewBox="-66 -28 132 56" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="white"
+        <svg id="f1-topdown" data-swarm-part="car" viewBox="-66 -28 132 56" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="white"
           stroke-linecap="round" stroke-linejoin="round">
 
           <!-- REAR WING -->
@@ -113,21 +114,22 @@
       </div>
 
       <div class="container">
-        <div class="terminal-greeting" aria-live="polite" aria-label="Greeting">
+        <div class="terminal-greeting" data-swarm-part="terminal" aria-live="polite" aria-label="Greeting">
           <span class="terminal-prompt">$&nbsp;</span><span id="greeting-text"></span><span class="terminal-cursor"
             aria-hidden="true"></span>
         </div>
-        <h1 class="hero-name">Abdulrehman Irfan</h1>
-        <h2 class="hero-title">Software Developer & IT Professional</h2>
-        <p class="hero-sub">CS graduate of UNC Charlotte. Building reliable systems and clean software.</p>
+        <h1 class="hero-name" data-swarm-part="name">Abdulrehman Irfan</h1>
+        <h2 class="hero-title" data-swarm-part="role">Software Developer & IT Professional</h2>
+        <p class="hero-sub" data-swarm-part="intro">CS graduate of UNC Charlotte. Building reliable systems and clean software.</p>
         <div class="hero-cta">
-          <a href="#projects" class="btn btn-primary">View My Projects</a>
-          <a href="experience.html" class="btn btn-secondary">Work Experience</a>
-          <a href="certifications.html" class="btn btn-secondary">Certifications</a>
+          <a href="#projects" class="btn btn-primary" data-swarm-part="button"><span data-swarm-label>View My Projects</span></a>
+          <a href="experience.html" class="btn btn-secondary" data-swarm-part="button"><span data-swarm-label>Work Experience</span></a>
+          <a href="certifications.html" class="btn btn-secondary" data-swarm-part="button"><span data-swarm-label>Certifications</span></a>
           <div class="contact-dropdown">
-            <button class="btn btn-secondary contact-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
-              Get In Touch <span class="dropdown-caret" aria-hidden="true">▾</span>
+            <button class="btn btn-secondary contact-dropdown-toggle" data-swarm-part="button" aria-haspopup="true" aria-expanded="false">
+              <span data-swarm-label>Get In Touch</span><span class="dropdown-caret" aria-hidden="true">▾</span>
             </button>
+            <noscript><a href="#contact" class="btn btn-secondary contact-fallback">Get In Touch</a></noscript>
             <ul class="contact-dropdown-menu" role="menu">
               <li role="none">
                 <a href="https://linkedin.com/in/airfan1" target="_blank" rel="noopener noreferrer" role="menuitem">
@@ -156,22 +158,22 @@
     <!-- About Section -->
     <section id="about">
       <div class="container">
-        <h2 class="section-title">About</h2>
+        <h2 class="section-title" data-swarm-scroll="title">About</h2>
         <div class="about-content">
           <div class="about-text">
-            <p>
+            <p data-swarm-scroll="copy">
               I'm a Computer Science graduate of the University of North Carolina at Charlotte (May 2026),
               with hands-on experience spanning software development, IT infrastructure, and digital strategy.
             </p>
-            <p>
+            <p data-swarm-scroll="copy">
               I've interned at BeetleOPS, managed IT operations across a 20+ property portfolio, and held a systems
               administration role at an apparel company — so I'm equally comfortable writing code and keeping
               production systems running.
             </p>
-            <p>
+            <p data-swarm-scroll="copy">
               I care about building things that are clean, reliable, and actually useful.
             </p>
-            <div class="about-details">
+            <div class="about-details" data-swarm-scroll="copy">
               <span><strong>Location:</strong> Gastonia, NC</span>
               <span><strong>School:</strong> UNC Charlotte</span>
               <span><strong>Degree:</strong> B.S. Computer Science (IT)</span>
@@ -185,10 +187,10 @@
     <!-- Skills Section -->
     <section id="skills">
       <div class="container">
-        <h2 class="section-title">Skills</h2>
+        <h2 class="section-title" data-swarm-scroll="title">Skills</h2>
         <div class="skills-grid">
 
-          <div class="skill-group">
+          <div class="skill-group" data-swarm-scroll="card">
             <h3>Languages</h3>
             <ul>
               <li>Java</li>
@@ -200,7 +202,7 @@
             </ul>
           </div>
 
-          <div class="skill-group">
+          <div class="skill-group" data-swarm-scroll="card">
             <h3>Cloud &amp; Infrastructure</h3>
             <ul>
               <li>Azure</li>
@@ -212,7 +214,7 @@
             </ul>
           </div>
 
-          <div class="skill-group">
+          <div class="skill-group" data-swarm-scroll="card">
             <h3>Tools &amp; Platforms</h3>
             <ul>
               <li>G-Suite Admin</li>
@@ -224,7 +226,7 @@
             </ul>
           </div>
 
-          <div class="skill-group">
+          <div class="skill-group" data-swarm-scroll="card">
             <h3>Practices</h3>
             <ul>
               <li>Data Visualization</li>
@@ -243,10 +245,10 @@
     <!-- Projects Section -->
     <section id="projects">
       <div class="container">
-        <h2 class="section-title">Projects</h2>
+        <h2 class="section-title" data-swarm-scroll="title">Projects</h2>
         <div class="projects-grid">
 
-          <article class="project-card" data-href="https://f1-hub-test.vercel.app/">
+          <article class="project-card" data-swarm-scroll="card" data-href="https://f1-hub-test.vercel.app/">
             <div class="project-thumbnail" aria-hidden="true">
               <span class="project-number">01</span>
             </div>
@@ -277,7 +279,7 @@
             </div>
           </article>
 
-          <article class="project-card" data-href="https://abdulirfan.com/watch-hub/">
+          <article class="project-card" data-swarm-scroll="card" data-href="https://abdulirfan.com/watch-hub/">
             <div class="project-thumbnail" aria-hidden="true">
               <span class="project-number">02</span>
             </div>
@@ -314,18 +316,18 @@
     <!-- Contact Section -->
     <section id="contact">
       <div class="container">
-        <h2 class="section-title">Contact</h2>
-        <p class="contact-intro">I'm open to internships, full-time roles, and interesting projects. Let's talk.</p>
+        <h2 class="section-title" data-swarm-scroll="title">Contact</h2>
+        <p class="contact-intro" data-swarm-scroll="copy">I'm open to internships, full-time roles, and interesting projects. Let's talk.</p>
         <div class="contact-links">
-          <a href="mailto:iabdulrehman01@gmail.com" class="contact-item">
+          <a href="mailto:iabdulrehman01@gmail.com" class="contact-item" data-swarm-scroll="card">
             <span class="contact-label">Email</span>
             <span class="contact-value">iabdulrehman01@gmail.com</span>
           </a>
-          <a href="https://linkedin.com/in/airfan1" target="_blank" rel="noopener noreferrer" class="contact-item">
+          <a href="https://linkedin.com/in/airfan1" target="_blank" rel="noopener noreferrer" class="contact-item" data-swarm-scroll="card">
             <span class="contact-label">LinkedIn</span>
             <span class="contact-value">linkedin.com/in/airfan1</span>
           </a>
-          <a href="tel:+12245440586" class="contact-item">
+          <a href="tel:+12245440586" class="contact-item" data-swarm-scroll="card">
             <span class="contact-label">Phone</span>
             <span class="contact-value">(224) 544-0586</span>
           </a>
@@ -336,10 +338,9 @@
   </main>
 
   <footer>
-    <p>&copy; 2026 Abdulrehman Irfan</p>
+    <p data-swarm-scroll="copy">&copy; 2026 Abdulrehman Irfan</p>
   </footer>
 
-  <script src="script.js"></script>
 </body>
 
 </html>

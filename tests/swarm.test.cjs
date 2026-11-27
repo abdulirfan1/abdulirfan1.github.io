@@ -1,0 +1,508 @@
+// Run with Node's test runner and Playwright available on NODE_PATH.
+const assert = require('node:assert/strict');
+const { readFile } = require('node:fs/promises');
+const { createServer } = require('node:http');
+const { join } = require('node:path');
+const { before, after, test } = require('node:test');
+const { chromium } = require('playwright');
+
+const assets = new Map([
+  ['/', ['index.html', 'text/html']],
+  ['/index.html', ['index.html', 'text/html']],
+  ['/experience.html', ['experience.html', 'text/html']],
+  ['/certifications.html', ['certifications.html', 'text/html']],
+  ['/styles.css', ['styles.css', 'text/css']],
+  ['/swarm.css', ['swarm.css', 'text/css']],
+  ['/script.js', ['script.js', 'text/javascript']],
+  ['/swarm.js', ['swarm.js', 'text/javascript']]
+]);
+
+let browser;
+let server;
+let home;
+
+before(async () => {
+  const channel = process.env.SWARM_BROWSER_CHANNEL;
+  browser = await chromium.launch(channel ? { channel } : {});
+  server = createServer(async (request, response) => {
+    const path = new URL(request.url, 'http://localhost').pathname;
+    if (path === '/notes/field-notes.html') {
+      // A new page gets the swarm through the standard includes alone.
+      response.writeHead(200, { 'Content-Type': 'text/html' }).end(`
+        <!doctype html><html lang="en"><head>
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <link rel="stylesheet" href="../styles.css" />
+          <script src="../script.js"></script>
+          <title>Field notes</title>
+        </head><body><main>
+          <h1>Field <em>notes</em></h1>
+          <article style="min-height: 125vh"><p>First entry.</p></article>
+          <article id="later"><h2>Later entry</h2><p>Second entry.</p></article>
+        </main></body></html>
+      `);
+      return;
+    }
+    const asset = assets.get(path);
+    if (!asset) {
+      response.writeHead(404).end();
+      return;
+    }
+    const [file, mime] = asset;
+    const content = await readFile(join(__dirname, '..', file));
+    response.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-store' }).end(content);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  home = `http://127.0.0.1:${server.address().port}/`;
+});
+
+after(async () => {
+  await browser?.close();
+  await new Promise(resolve => server ? server.close(resolve) : resolve());
+});
+
+async function withPage(options, run) {
+  const page = await browser.newPage(options);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await run(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.context().close();
+  }
+}
+
+const desktop = { viewport: { width: 1365, height: 850 } };
+const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+const state = page => page.locator('html').getAttribute('data-swarm');
+const skip = page => page.getByRole('button', { name: 'Skip intro' });
+const replay = page => page.getByRole('button', { name: 'Replay intro' });
+const name = page => page.locator('.hero-name');
+const car = page => page.locator('#f1-topdown');
+const opacity = (element) => element.evaluate(node => getComputedStyle(node).opacity);
+
+async function visit(page, path = '') {
+  await page.clock.install();
+  await page.goto(home + path);
+}
+
+async function assertFinished(page) {
+  await page.waitForFunction(() => !document.documentElement.dataset.swarm);
+  assert.equal(await state(page), null);
+  assert.equal(await page.locator('.swarm-canvas, [data-swarm-visible]').count(), 0);
+  assert.equal(await page.locator('[style*="--swarm-"]').count(), 0);
+  assert.equal(await skip(page).count(), 0);
+  assert.equal(await opacity(page.locator('main h1').first()), '1');
+}
+
+test('autoplay constructs the actual navbar and hero, then hands off without a layout shift', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    assert.equal(await state(page), 'building');
+    assert.ok(await skip(page).isVisible());
+    const initial = await name(page).boundingBox();
+    assert.equal(await opacity(name(page)), '0');
+    assert.equal(await opacity(car(page)), '0');
+
+    await page.clock.runFor(2100);
+    assert.equal(await opacity(page.locator('header')), '1');
+    assert.match(await name(page).evaluate(node => node.style.getPropertyValue('--swarm-clip')), /^polygon/);
+    assert.equal(await name(page).textContent(), 'Abdulrehman Irfan');
+    assert.equal(await opacity(car(page)), '0');
+    assert.match(await page.locator('#greeting-text').textContent(), /^Hi, I'm$/);
+
+    await page.clock.runFor(4050);
+    assert.equal(await page.locator('.hero-cta [data-swarm-part="button"][data-swarm-visible]').count(), 4);
+    assert.equal(await page.locator('.hero-cta [data-swarm-label][data-swarm-visible]').count(), 4);
+    assert.ok(Number(await opacity(car(page))) > 0);
+    const parked = await car(page).evaluate(node => node.style.transform);
+    await page.clock.runFor(1250);
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await page.locator('.swarm-canvas, [data-swarm-part][data-swarm-visible]').count(), 0);
+    assert.deepEqual(await name(page).boundingBox(), initial);
+    assert.notEqual(await car(page).evaluate(node => node.style.transform), parked);
+    await page.mouse.move(1000, 350);
+    await page.waitForFunction(() => document.querySelector('#hero').style.getPropertyValue('--glow-x') !== '');
+
+    await page.reload();
+    await assertFinished(page);
+    assert.ok(await replay(page).isVisible());
+  });
+});
+
+test('keyboard skip and repeatable manual replay restore focus and normal navigation', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'swarm-skip');
+    await page.keyboard.press('Enter');
+    await assertFinished(page);
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'nav-logo');
+
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('#nav-links .active'));
+    await replay(page).click();
+    assert.equal(await state(page), 'building');
+    assert.equal(await page.locator('#nav-links .active').count(), 0);
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'swarm-skip');
+    await page.keyboard.press('Escape');
+    await assertFinished(page);
+
+    await replay(page).click();
+    assert.equal(await page.locator('.swarm-canvas').count(), 1);
+    await skip(page).click();
+    await assertFinished(page);
+    await page.locator('.hero-cta a[href="experience.html"]').click();
+    await page.waitForURL('**/experience.html');
+    await replay(page).waitFor({ state: 'visible' });
+    assert.equal(await state(page), 'building');
+    await page.goBack();
+    await assertFinished(page);
+  });
+});
+
+test('mobile places the actual hamburger and four buttons, and ordinary links still work', async () => {
+  await withPage(phone, async page => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async value => { window.testClipboard = value; } }
+      });
+    });
+    await visit(page);
+    await page.clock.runFor(1600);
+    assert.equal(await opacity(page.locator('.nav-toggle')), '1');
+    assert.equal(await page.locator('.nav-links').evaluate(node => getComputedStyle(node).visibility), 'hidden');
+    await page.clock.runFor(4050);
+    assert.equal(await state(page), 'scroll');
+
+    const menu = page.getByRole('button', { name: 'Toggle navigation' });
+    await menu.click();
+    assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+    await page.locator('#nav-links a[href="#projects"]').click();
+    await page.waitForURL('**/#projects');
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#projects .project-card')).opacity === '1');
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await opacity(page.locator('#contact h2')), '0');
+
+    await page.locator('a[href="#hero"]').click();
+    const contact = page.getByRole('button', { name: 'Get In Touch' });
+    await contact.click();
+    assert.equal(await contact.getAttribute('aria-expanded'), 'true');
+    const copy = page.getByRole('menuitem', { name: 'Copy Email' });
+    const email = await copy.getAttribute('data-copy');
+    await copy.click();
+    await page.locator('.copy-toast.show').waitFor({ state: 'visible' });
+    assert.equal(await page.evaluate(() => window.testClipboard), email);
+  });
+});
+
+async function jumpTo(page, selector, inset = 112) {
+  await page.evaluate(({ selector, inset }) => {
+    const element = document.querySelector(selector);
+    window.scrollTo({ top: scrollY + element.getBoundingClientRect().top - inset, behavior: 'instant' });
+    // Deliver the scroll before advancing the JavaScript clock. The browser
+    // compositor can otherwise post its scroll event after the clock advances.
+    window.dispatchEvent(new Event('scroll'));
+  }, { selector, inset });
+  await page.clock.runFor(65);
+}
+
+test('only viewport content is built and scroll waves sleep between sections', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    await page.clock.runFor(10000);
+    const aboutTitle = page.locator('#about h2');
+    const firstProject = page.locator('.project-card').first();
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await opacity(aboutTitle), '0');
+    assert.equal(await opacity(firstProject), '0');
+    assert.equal(await page.locator('.swarm-canvas').count(), 0);
+
+    await jumpTo(page, '#about h2', 330);
+    await page.clock.runFor(300);
+    assert.match(await aboutTitle.evaluate(node => node.style.getPropertyValue('--swarm-clip')), /^polygon/);
+    assert.equal(await page.locator('.swarm-canvas').count(), 1);
+    await page.clock.runFor(2500);
+    assert.equal(await opacity(aboutTitle), '1');
+    assert.equal(await opacity(page.locator('.about-details')), '1');
+    assert.equal(await opacity(firstProject), '0');
+    await page.clock.runFor(2700);
+    assert.equal(await page.locator('.swarm-canvas').count(), 0);
+
+    await jumpTo(page, '#projects h2');
+    await page.clock.runFor(1400);
+    assert.equal(await opacity(firstProject), '1');
+    assert.equal(await opacity(aboutTitle), '1');
+    assert.equal(await opacity(page.locator('#contact h2')), '0');
+
+    await replay(page).click();
+    assert.equal(await state(page), 'building');
+    assert.equal(await opacity(aboutTitle), '0');
+    assert.equal(await page.evaluate(() => scrollY), 0);
+  });
+});
+
+test('a fast jump clears passed content and completes the last visible wave', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    await jumpTo(page, '#about h2');
+    await page.clock.runFor(330);
+    assert.equal(await page.locator('.swarm-canvas').count(), 1);
+    await jumpTo(page, '#contact h2');
+    assert.equal(await opacity(page.locator('.project-card').first()), '1');
+    await page.clock.runFor(1500);
+    await assertFinished(page);
+    assert.equal(await opacity(page.locator('#contact .contact-item').first()), '1');
+    await jumpTo(page, '#about h2');
+    assert.equal(await page.locator('.swarm-canvas').count(), 0);
+  });
+});
+
+test('a height change on mobile keeps the remaining scroll build armed', async () => {
+  await withPage(phone, async page => {
+    await visit(page);
+    await jumpTo(page, '#about h2');
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.clock.runFor(2300);
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await opacity(page.locator('#about h2')), '1');
+    assert.equal(await opacity(page.locator('#projects h2')), '0');
+  });
+});
+
+test('the replay button stays in the lower-right corner and responds to hover', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    const button = replay(page);
+    const original = await button.boundingBox();
+    assert.equal(desktop.viewport.width - original.x - original.width, 16);
+    assert.equal(desktop.viewport.height - original.y - original.height, 16);
+    await button.hover();
+    await page.waitForFunction(() => {
+      const button = document.querySelector('.swarm-replay');
+      return new DOMMatrix(getComputedStyle(button, '::before').transform).m42 <= -2.9;
+    });
+    assert.deepEqual(await button.boundingBox(), original);
+    assert.equal(await opacity(button.locator('span')), '1');
+    await jumpTo(page, '#about h2');
+    assert.equal((await button.boundingBox()).x, original.x);
+  });
+});
+
+test('deep links open the destination without waiting for construction', async () => {
+  await withPage(desktop, async page => {
+    await visit(page, '#projects');
+    await assertFinished(page);
+    await page.goto(home + 'certifications.html#certificate');
+    await assertFinished(page);
+    await page.locator('a[href="index.html#hero"]').click();
+    await page.waitForURL('**/index.html#hero');
+    await assertFinished(page);
+  });
+});
+
+test('work experience builds its visible cards and waits for later roles', async () => {
+  await withPage(phone, async page => {
+    await visit(page, 'experience.html');
+    assert.equal(await state(page), 'building');
+    assert.equal(await opacity(page.locator('main h1')), '0');
+    const cards = page.locator('main article');
+    const initial = await cards.first().boundingBox();
+    await page.clock.runFor(2000);
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await opacity(cards.first()), '1');
+    assert.equal(await opacity(cards.last()), '0');
+    assert.deepEqual(await cards.first().boundingBox(), initial);
+
+    await jumpTo(page, 'main article:last-child');
+    await page.clock.runFor(1400);
+    assert.equal(await opacity(cards.last()), '1');
+    assert.equal(await page.locator('[aria-current="page"]').textContent(), 'Work Experience');
+
+    await page.reload();
+    await assertFinished(page);
+    assert.ok(await replay(page).isVisible());
+  });
+});
+
+test('card copy advances glyph by glyph after the shell is placed', async () => {
+  await withPage(desktop, async page => {
+    await visit(page, 'experience.html');
+    const article = page.locator('main article').first();
+    const bullet = article.locator('li').first();
+    const fullText = await bullet.textContent();
+    const selector = 'main article:first-child li:first-child';
+    const mask = element => element.evaluate(node => node.style.getPropertyValue('--swarm-clip'));
+    assert.equal(await opacity(bullet), '0');
+    await page.waitForFunction(selector => document.querySelector(selector).style.getPropertyValue('--swarm-clip').startsWith('polygon'),
+      selector);
+    const first = await mask(bullet);
+    assert.match(first, /^polygon/);
+    assert.equal(await mask(article), '');
+    await page.waitForFunction(({ selector, first }) => {
+      const clip = document.querySelector(selector).style.getPropertyValue('--swarm-clip');
+      return clip.startsWith('polygon') && clip !== first;
+    }, { selector, first });
+    assert.equal(await bullet.textContent(), fullText);
+
+    await page.clock.runFor(3500);
+    assert.equal(await mask(bullet), '');
+    assert.equal(await opacity(bullet), '1');
+  });
+});
+
+test('a short scroll keeps the hero building instead of cutting to its finished state', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    await page.clock.runFor(500);
+    await page.evaluate(() => {
+      window.scrollTo({ top: 92, behavior: 'instant' });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    await page.clock.runFor(110);
+    assert.equal(await state(page), 'building');
+    assert.equal(await opacity(name(page)), '0');
+    assert.equal(await page.locator('.swarm-canvas').count(), 1);
+
+    await jumpTo(page, '#about h2');
+    await page.clock.runFor(500);
+    assert.ok(await page.locator('#about h2').evaluate(node => node.hasAttribute('data-swarm-visible')));
+    await page.clock.runFor(2600);
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await opacity(name(page)), '1');
+  });
+});
+
+test('certifications has its own first visit and replays on the same page', async () => {
+  const shortPhone = { ...phone, viewport: { width: 390, height: 450 } };
+  await withPage(shortPhone, async page => {
+    await visit(page, 'experience.html');
+    await skip(page).click();
+    await page.goto(home + 'certifications.html');
+    assert.equal(await state(page), 'building');
+    await page.clock.runFor(1900);
+    assert.equal(await opacity(page.locator('main article').first()), '1');
+    assert.equal(await opacity(page.locator('main article').last()), '0');
+
+    await jumpTo(page, 'main article:last-child');
+    await page.clock.runFor(1200);
+    assert.equal(await opacity(page.locator('main article').last()), '1');
+
+    await replay(page).click();
+    assert.equal(await state(page), 'building');
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.ok(page.url().endsWith('/certifications.html'));
+    await page.keyboard.press('Escape');
+    await assertFinished(page);
+  });
+});
+
+test('a new nested page gets scroll construction from the shared CSS and script', async () => {
+  await withPage(desktop, async page => {
+    await visit(page, 'notes/field-notes.html');
+    await page.clock.runFor(1300);
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await opacity(page.locator('h1')), '1');
+    assert.equal(await page.locator('h1 em').textContent(), 'notes');
+    assert.equal(await opacity(page.locator('#later')), '0');
+    await jumpTo(page, '#later');
+    await page.clock.runFor(1200);
+    await assertFinished(page);
+    assert.equal(await opacity(page.locator('#later')), '1');
+  });
+});
+
+test('scrolling during the opening hands off to scroll mode, and resize and motion changes release all content', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    await page.mouse.wheel(0, 750);
+    await page.waitForFunction(() => document.documentElement.dataset.swarm === 'scroll');
+    assert.ok(await page.evaluate(() => scrollY > 0));
+    assert.equal(await opacity(name(page)), '1');
+    assert.equal(await opacity(page.locator('#contact .section-title')), '0');
+
+    await replay(page).click();
+    await page.setViewportSize({ width: 768, height: 820 });
+    await assertFinished(page);
+
+    await replay(page).click();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await assertFinished(page);
+    assert.equal(await replay(page).count(), 0);
+    assert.equal(await page.locator('#greeting-text').textContent(), "Hi, I'm");
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await replay(page).waitFor({ state: 'visible' });
+  });
+});
+
+test('reduced motion bypasses autoplay on a fresh visit', async () => {
+  await withPage({ ...desktop, reducedMotion: 'reduce' }, async page => {
+    await visit(page);
+    await assertFinished(page);
+    assert.equal(await replay(page).count(), 0);
+    const parked = await car(page).evaluate(node => node.style.transform);
+    await page.clock.runFor(1250);
+    assert.equal(await car(page).evaluate(node => node.style.transform), parked);
+  });
+});
+
+test('missing or unusable animation assets always reveal the original page', async () => {
+  for (const asset of ['swarm.js', 'swarm.css']) {
+    await withPage(desktop, async page => {
+      await page.route(`**/${asset}`, route => route.abort());
+      await visit(page);
+      await page.clock.runFor(1000);
+      await assertFinished(page);
+      await page.clock.runFor(1000);
+      assert.ok((await page.locator('#greeting-text').textContent()).length > 0);
+    });
+  }
+  await withPage(desktop, async page => {
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+    await visit(page);
+    await assertFinished(page);
+  });
+  await withPage(desktop, async page => {
+    await page.addInitScript(() => {
+      CanvasRenderingContext2D.prototype.clearRect = () => { throw new Error('paint failed'); };
+    });
+    await visit(page);
+    await page.clock.runFor(50);
+    await assertFinished(page);
+  });
+});
+
+test('skip works while the animation engine is still downloading', async () => {
+  await withPage(desktop, async page => {
+    let releaseScript;
+    const blocked = new Promise(resolve => { releaseScript = resolve; });
+    await page.route('**/swarm.js', async route => {
+      await blocked;
+      await route.continue();
+    });
+    try {
+      await page.clock.install();
+      await page.goto(home, { waitUntil: 'commit' });
+      await skip(page).click();
+      await assertFinished(page);
+    } finally {
+      releaseScript();
+      await page.waitForLoadState();
+    }
+    await assertFinished(page);
+  });
+});
+
+test('a phone still has native navigation and a contact link with scripting disabled', async () => {
+  await withPage({ ...phone, javaScriptEnabled: false }, async page => {
+    await page.goto(home);
+    assert.equal(await state(page), null);
+    assert.equal(await skip(page).count(), 0);
+    assert.equal(await replay(page).count(), 0);
+    assert.ok(await name(page).isVisible());
+    assert.ok(await page.locator('#nav-links a[href="experience.html"]').isVisible());
+    assert.ok(await page.getByRole('link', { name: 'Get In Touch' }).isVisible());
+  });
+});
