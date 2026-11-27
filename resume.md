@@ -1,6 +1,6 @@
 # Abdulrehman Irfan
 
-[iabdulrehman01@gmail.com](mailto:iabdulrehman01@gmail.com) • (224) 544-0586 • linkedin.com/in/airfan1 • Gastonia, NC
+[contact@abdulirfan.com](mailto:contact@abdulirfan.com) • linkedin.com/in/airfan1 • Gastonia, NC
 
 ---
 

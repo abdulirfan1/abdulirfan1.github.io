@@ -201,6 +201,10 @@ test('mobile places the actual hamburger and four buttons, and ordinary links st
     assert.equal(await contact.getAttribute('aria-expanded'), 'true');
     const copy = page.getByRole('menuitem', { name: 'Copy Email' });
     const email = await copy.getAttribute('data-copy');
+    assert.equal(email, 'contact@abdulirfan.com');
+    assert.equal(await page.locator('#contact a[href^="mailto:"] span').last().textContent(), email);
+    assert.equal(await page.locator('#contact a[href^="mailto:"]').getAttribute('href'), `mailto:${email}`);
+    assert.equal(await page.locator('a[href^="tel:"], [data-label="Phone"]').count(), 0);
     await copy.click();
     await page.locator('.copy-toast.show').waitFor({ state: 'visible' });
     assert.equal(await page.evaluate(() => window.testClipboard), email);
@@ -254,7 +258,7 @@ test('only viewport content is built and scroll waves sleep between sections', a
 });
 
 test('a fast jump clears passed content and completes the last visible wave', async () => {
-  await withPage(desktop, async page => {
+  await withPage({ viewport: { ...desktop.viewport, height: 740 } }, async page => {
     await visit(page);
     await jumpTo(page, '#about h2');
     await page.clock.runFor(330);
@@ -266,6 +270,37 @@ test('a fast jump clears passed content and completes the last visible wave', as
     assert.equal(await opacity(page.locator('#contact .contact-item').first()), '1');
     await jumpTo(page, '#about h2');
     assert.equal(await page.locator('.swarm-canvas').count(), 0);
+  });
+});
+
+test('workers pick up the next section when part of the old wave is still visible', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    await page.clock.runFor(10000);
+    await jumpTo(page, '#about h2');
+    await page.clock.runFor(270);
+    const aboutTitle = page.locator('#about h2');
+    assert.match(await aboutTitle.evaluate(node => node.style.getPropertyValue('--swarm-clip')), /^polygon/);
+    const skill = page.locator('#skills .skill-group').last();
+    assert.equal(await opacity(skill), '0');
+
+    await jumpTo(page, '#skills h2', 96);
+    await page.clock.runFor(650);
+    assert.equal(await aboutTitle.evaluate(node => node.style.getPropertyValue('--swarm-clip')), '');
+    assert.equal(await opacity(skill), '1');
+    assert.equal(await opacity(page.locator('#contact h2')), '0');
+  });
+});
+
+test('scrolling past the hero hands off immediately during the opening', async () => {
+  await withPage(desktop, async page => {
+    await visit(page);
+    assert.equal(await state(page), 'building');
+    await jumpTo(page, '#skills h2');
+    assert.equal(await state(page), 'scroll');
+    assert.equal(await opacity(name(page)), '1');
+    await page.clock.runFor(300);
+    assert.match(await page.locator('#skills h2').evaluate(node => node.style.getPropertyValue('--swarm-clip')), /^polygon/);
   });
 });
 

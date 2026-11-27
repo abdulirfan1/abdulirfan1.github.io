@@ -751,20 +751,24 @@
       }
 
       function updateWave(now, scroll) {
-        // Fold scroll into the canvas coordinates without remeasuring active layout.
+        // Adjust the stored job positions by the scroll delta.
         if (wave) {
           const shift = wave.origin - scroll;
+          const section = wave.section.getBoundingClientRect();
+          const sectionLeft = section.bottom <= top || section.top >= height;
           let leftViewport = false;
           for (const job of wave.jobs) {
             if (job.cancelled || !remaining.has(job.element)) continue;
             const { y, h } = job.box;
             if (y + h + shift <= top) complete(job.element);
             else if (y + shift >= height) resetPart(job.element);
+            // Keep already visible work in the new section from restarting.
+            else if (sectionLeft && job.element.hasAttribute('data-swarm-visible')) complete(job.element);
             else continue;
             job.cancelled = true;
             leftViewport = true;
           }
-          if (leftViewport && wave.jobs.every(job => job.cancelled || !remaining.has(job.element))) endWave();
+          if (sectionLeft || (leftViewport && wave.jobs.every(job => job.cancelled || !remaining.has(job.element)))) endWave();
         }
         if (wave) return;
 
@@ -800,8 +804,10 @@
         const { workers, duration } = scrollStoryboard(entries, width, height, top, mobile, element => {
           remaining.delete(element);
         });
+        const lead = entries[0].element;
         wave = {
           workers, duration, origin: scroll, start: Math.max(now, performance.now()),
+          section: lead.closest('section, article') || lead,
           jobs: workers.flatMap(worker => worker.jobs)
         };
         waveDeadline = setTimeout(finish, Math.max(2100, duration * 1000 + 750));
@@ -813,6 +819,9 @@
         try {
           ctx.clearRect(0, 0, width, height);
           const scroll = window.scrollY;
+          if (opening && hero && scroll > opening.origin && scroll !== scannedAt && hero.getBoundingClientRect().bottom <= top) {
+            finishOpening();
+          }
           if (opening) {
             const shift = opening.origin - scroll;
             const delta = Math.max(0, (now - opening.updated) / 1000);
@@ -827,7 +836,7 @@
             } else finishOpening();
           }
 
-          if ((!opening || !hero || scroll !== opening.origin) && (wave || scroll !== scannedAt)) {
+          if ((!opening || !hero || scroll !== opening.origin) && scroll !== scannedAt) {
             scannedAt = scroll;
             updateWave(now, scroll);
           }

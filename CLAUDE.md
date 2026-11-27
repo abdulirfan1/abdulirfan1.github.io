@@ -18,7 +18,7 @@ Site interactions initialize independently from `script.js`. Current modules:
 - **Terminal greeting** — typewriter that cycles phrases across languages/runtimes
 - **Hero glow** — CSS custom properties `--glow-x` / `--glow-y` updated on `mousemove`
 - **Nav** — hamburger toggle + scroll-spy active link highlighting
-- **Contact dropdown** — copy-to-clipboard for email/phone, with a toast notification
+- **Contact dropdown** — copy the email address to the clipboard and show a toast notification
 
 CSS uses custom properties (defined on `:root`) for colors and spacing. No CSS preprocessor.
 
@@ -39,6 +39,6 @@ Adjust the relative paths for nested pages and put the page content in a semanti
 
 ## Content Rules
 
-- Keep all contact info (email, phone, LinkedIn) consistent between the hero dropdown and the contact section.
+- Keep the email address and LinkedIn link consistent between the hero dropdown, contact section, and résumé.
 - Project cards are static HTML in `index.html` — numbered 01, 02, 03. Add new projects by duplicating an `<article class="project-card">` block.
 - Initialize page interactions through `whenReady` in `script.js`.
